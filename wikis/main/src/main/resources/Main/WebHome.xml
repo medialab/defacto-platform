@@ -1,29 +1,349 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="Main.WebHome" locale="">
+<xwikidoc version="1.6" reference="Main.WebHome" locale="">
   <web>Main</web>
   <name>WebHome</name>
   <language/>
-  <defaultLanguage/>
+  <defaultLanguage>fr</defaultLanguage>
   <translation>0</translation>
   <creator>xwiki:XWiki.Admin</creator>
   <parent>Main.WebHome</parent>
   <author>xwiki:XWiki.Admin</author>
   <contentAuthor>xwiki:XWiki.Admin</contentAuthor>
   <version>1.1</version>
-  <title>De Facto - Des clés pour mieux s'informer</title>
+  <title>DE FACTO - Des clés pour mieux s'informer</title>
   <comment/>
   <minorEdit>false</minorEdit>
   <syntaxId>xwiki/2.1</syntaxId>
   <hidden>true</hidden>
-  <content/>
+  <content>{{velocity}}
+#set ($cacheId = $doc.fullName)
+
+##{{cache id="$cacheId" timeToLive="0"}}
+#set ($discard = $xwiki.ssx.use('Main.WebHome'))
+#set ($discard = $xwiki.ssx.use('XWiki.Card.CardMacro'))
+#set ($uneConfigPage = $xwiki.getDocument('XWiki.DeFacto.Une.UneConfig'))
+#set ($uneConfig = $uneConfigPage.getObject('XWiki.DeFacto.Une.UneConfigClass'))
+#set ($factCheckPick = $uneConfig.getValue('factCheckPick'))
+#set ($factCheckPickHeading = $uneConfig.getValue('factCheckPickHeading'))
+#set ($page = $xwiki.getDocument($factCheckPick))
+#set ($factCheck = $page.getObject('XWiki.DeFacto.FactCheck.FactCheckClass'))
+#set ($headerImage = $factCheck.getValue('headerImage'))
+#if ("$!factCheckPickHeading" == '')
+  #set ($factCheckPickHeading = $services.localization.render('defacto.une.factCheckPickHeading'))
+#end
+#if (false)
+(% class="card-grid card-grid-top" %)(((
+  (% class="card-grid-item headline" %)(((
+    (% class="defacto-factcheck-pick" data-id="$escapetool.xml($factCheckPick)" %)((()))
+    (% class="card-grid-header" %)(((
+    #set ($page = $xwiki.getDocument($factCheckPick))
+    #set ($caption = $page.title)
+    #if ("$!caption" != '')
+      #set ($xdom = $services.rendering.parse($caption, 'xwiki/2.1'))
+      ## TODO: don't use a link in case the caption already contains one
+     == [[$services.rendering.render($xdom, 'xwiki/2.1')&gt;&gt;doc:$factCheckPick||class="headline"]] ==
+    #else
+      == $factCheckPickHeading ==
+    #end
+    )))
+
+    {{card reference="$factCheckPick" attachment="$headerImage" showCaption="false"/}}
+  )))
+  (% class="card-grid-item card-grid-item-about" %)(((
+    {{include page="XWiki/DeFacto/AboutBox"/}}
+  )))
+)))
+#end
+#if (true)
+#set ($pick1 = $uneConfig.getValue('articlePick1'))
+#set ($pick2 = $uneConfig.getValue('articlePick2'))
+#set ($pick3 = $uneConfig.getValue('articlePick3'))
+#set ($pick4 = $uneConfig.getValue('articlePick4'))
+#set ($articlePicks = [$pick1, $pick2, $pick3, $pick4])
+(% class="card-grid card-grid-top" %)(((
+  (% class="card-grid-item headline" %)(((
+{{html clean="false" wiki="true"}}
+&lt;div id="defacto-picks" class="carousel-article-picks xwiki-carousel carousel slide" data-interval="3000" data-ride="carousel" style="background: white;"&gt;
+  &lt;div class="carousel-inner" role="listbox"&gt;
+    #foreach ($reference in $articlePicks)
+      #if ($xwiki.exists($reference) &amp;&amp; $services.security.authorization.hasAccess('view', $reference))
+        &lt;div class="xwiki-carousel-slide item#if ($foreach.index == 0) active#end"&gt;
+          #set ($page = $xwiki.getDocument($reference))
+          #set ($factCheck = $page.getObject('XWiki.DeFacto.FactCheck.FactCheckClass'))
+          #if ($factCheck != $NULL)
+            #set ($image = $factCheck.getValue('headerImage'))
+          #else
+            #set ($imageObj = $page.getObject('XWiki.Image.ImageClass'))
+            #set ($image = $imageObj.getValue('reference'))
+          #end
+          &lt;div class="xwiki-carousel-slide-body"&gt;
+            &lt;h2&gt;[[$page.title&gt;&gt;doc:$reference]]&lt;/h2&gt;
+            {{card reference="$reference" attachment="$image" showCaption="false"/}}
+          &lt;/div&gt;
+        &lt;/div&gt;
+      #end
+    #end
+  &lt;/div&gt;
+  &lt;a class="left carousel-control" href="#defacto-picks" role="button" data-slide="prev"&gt;
+    &lt;span class="carousel-action-prev glyphicon glyphicon-chevron-left" aria-hidden="true"&gt;&lt;/span&gt;
+    &lt;span class="sr-only"&gt;Précédent&lt;/span&gt;
+  &lt;/a&gt;
+  &lt;a class="right carousel-control" href="#defacto-picks" role="button" data-slide="next"&gt;
+    &lt;span class="carousel-action-next glyphicon glyphicon-chevron-right" aria-hidden="true"&gt;&lt;/span&gt;
+    &lt;span class="sr-only"&gt;Suivant&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/div&gt;
+{{/html}}
+  )))
+  (% class="card-grid-item card-grid-item-about" %)(((
+    {{include page="XWiki/DeFacto/AboutBox"/}}
+  )))
+)))
+#end
+
+----
+
+(% class="card-grid card-grid-home" %)(((
+(% class="card-grid-newsletter" %)(((
+{{html}}
+&lt;form action="$xwiki.getURL('newsletter.inscription')" method="POST"&gt;
+Restez informé(e) en vous abonnant à notre newsletter :
+&lt;input name="email" placeholder="Mon adresse e-mail" style="margin-left: 5px; padding: 4px 10px; border: none;"/&gt;
+&lt;button class="btn btn-primary" style="margin-left: 5px; padding: 3px 10px; background: #7ba3b5; color: white; border: 0;"&gt;
+Je m'inscris
+&lt;/button&gt;
+## TODO: no form token for now because the page is cached but we should add a control mechanism
+&lt;input type="hidden" name="formToken" value="$services.csrf.getToken()"/&gt;
+&lt;/form&gt;
+{{/html}}
+)))
+(% class="card-grid-row-separator" %)(((
+)))
+(% class="card-grid-header" %)(((
+== [[Fact-checks&gt;&gt;page:Fact-checks]] ==
+)))
+
+#set ($hql = 'select doc.fullName from XWikiDocument as doc, BaseObject as obj, DateProperty as pdate where obj.className = :clazz and obj.name = doc.fullName and doc.hidden = 0 and pdate.id.id = obj.id and pdate.id.name = :publicationDate order by pdate.value desc')
+#set ($query = $services.query.hql($hql))
+#set ($discard = $query.bindValue('clazz', 'XWiki.DeFacto.FactCheck.FactCheckClass'))
+#set ($discard = $query.bindValue('publicationDate', 'pdate'))
+#set ($discard = $query.setLimit(20))
+#set ($entries = $query.execute())
+#set ($counter = 0)
+#foreach ($entry in $entries)
+  #if ("$!entry" != "$!pick1" &amp;&amp; "$!entry" != "$!pick2" &amp;&amp; "$!entry" != "$!pick3" &amp;&amp; "$!entry" != "$!pick4" &amp;&amp; $counter &lt; 4)
+    #set ($page = $xwiki.getDocument($entry))
+    #set ($tagObj = $page.getObject('XWiki.TagClass'))
+    #set ($tagList = $tagObj.getValue('tags'))
+    #if (!$tagList.contains('Fact-checks vidéo'))
+      #set ($counter = $mathtool.add($counter, 1))
+      #set ($factCheck = $page.getObject('XWiki.DeFacto.FactCheck.FactCheckClass'))
+      #set ($headerImage = $factCheck.getValue('headerImage'))
+      {{card attachment="$headerImage" reference="$entry" position="0 0" class="card-factcheck"/}}
+
+    #end
+  #end
+#end
+(% class="action-read-more" %)(((
+[[Tous les fact-checks&gt;&gt;doc:Fact-checks.WebHome||class="btn btn-primary"]]
+)))
+(% class="card-grid-row-separator" %)(((
+)))
+(% class="card-grid-header" %)(((
+== [[Fact-checks Vidéos&gt;&gt;page:Fact-checks||queryString="tag=Fact-checks vidéo"]] ==
+)))
+#set ($hql = "select doc.fullName from XWikiDocument as doc, BaseObject as obj, BaseObject as fc, DateProperty as pdate, DBStringListProperty as prop join prop.list list where obj.name = doc.fullName and obj.className = 'XWiki.TagClass' and obj.id = prop.id.id and prop.id.name = 'tags' and list='Fact-checks vidéo' and doc.hidden = 0 and fc.name = doc.fullName and fc.className = 'XWiki.DeFacto.FactCheck.FactCheckClass' and pdate.id.id = fc.id and pdate.id.name = 'pdate' order by pdate.value desc")
+#set ($query = $services.query.hql($hql).setLimit(4))
+#foreach ($entry in $query.execute())
+  #set ($page = $xwiki.getDocument($entry))
+  #set ($obj = $page.getObject('XWiki.DeFacto.FactCheck.FactCheckClass'))
+  #set ($headerImage = $obj.getValue('headerImage'))
+  #set ($cssClass = '')
+  #if ($entry.indexOf('Les-Surligneurs') &gt; 0)
+    #set ($cssClass = ' les-surligneurs')
+  #end
+  {{card attachment="$headerImage" reference="$entry" position="0 0" class="card-factcheck-video$cssClass"/}}
+
+#end
+(% class="action-read-more" %)(((
+[[Tous les fact-checks vidéo&gt;&gt;doc:Fact-checks.WebHome||queryString="tag=Fact-checks vidéo" class="btn btn-primary"]]
+)))
+(% class="card-grid-row-separator" %)(((
+)))
+(% class="card-grid-header" %)(((
+== Interviews et reportages ==
+)))
+#set ($xxcontext = $xcontext.context)
+#set ($xxwiki = $xxcontext.getWiki())
+#set ($xdoc = $xxwiki.getDocument('Desinfopedia.Images.WebHome', $xxcontext))
+#set ($imageURL1 = $xdoc.getAttachmentURL('polarisation.png', $xxcontext))
+#set ($imageURL2 = $xdoc.getAttachmentURL('bots.png', $xxcontext))
+#set ($imageURL3 = $xdoc.getAttachmentURL('demo.png', $xxcontext))
+#set ($imageURL4 = $xdoc.getAttachmentURL('trolls.png', $xxcontext))
+{{html clean="false"}}
+  &lt;a href="https://www.instagram.com/p/Dd4ApBCqHMd/" target="_blank" class="instagram"&gt;
+    &lt;img src="$imageURL1"/&gt;
+  &lt;/a&gt;
+  &lt;a href="https://www.instagram.com/p/DdZC9ayqDjC/" target="_blank" class="instagram"&gt;
+    &lt;img src="$imageURL2"/&gt;
+  &lt;/a&gt;
+  &lt;a href="https://www.linkedin.com/feed/update/urn:li:activity:7508891954026414080/" target="_blank" class="instagram"&gt;
+    &lt;img src="$imageURL3"/&gt;
+  &lt;/a&gt;
+  &lt;a href="https://www.tiktok.com/@defacto.ue/video/7696086709531954454" target="_blank" class="instagram"&gt;
+    &lt;img src="$imageURL4"/&gt;
+  &lt;/a&gt;
+{{/html}}
+(% class="action-read-more" %)(((
+[[Tous les interviews et reportages&gt;&gt;url:https://www.instagram.com/defacto.ue/||target="_blank" class="btn btn-primary"]]
+)))
+(% class="card-grid-row-separator" %)(((
+)))
+
+(% class="card-grid-header" %)(((
+== [[Actus&gt;&gt;page:Actus]] ==
+)))
+
+#set ($hql = 'select doc.fullName from XWikiDocument as doc, BaseObject as obj, DateProperty as pdate where obj.className = :clazz and obj.name = doc.fullName and pdate.id.id = obj.id and pdate.id.name = :pdate and doc.hidden = 0 and doc.fullName like :like order by pdate.value desc')
+#set ($query = $services.query.hql($hql))
+#set ($discard = $query.bindValue('clazz', 'XWiki.Article.ArticleClass'))
+#set ($discard = $query.bindValue('like', '%Actus.%'))
+#set ($discard = $query.bindValue('pdate', 'publicationDate'))
+#set ($discard = $query.setLimit(4))
+#foreach ($entry in $query.execute())
+  #set ($page = $xwiki.getDocument($entry))
+  #set ($obj = $page.getObject('XWiki.Image.ImageClass'))
+  #set ($headerImage = $obj.getValue('reference'))
+  {{card attachment="$headerImage" reference="$entry" position="50 0"/}}
+
+#end
+(% class="action-read-more" %)(((
+[[Toutes les actus&gt;&gt;doc:Actus.WebHome||class="btn btn-primary"]]
+)))
+(% class="card-grid-row-separator" %)(((
+)))
+(% class="card-grid-header" %)(((
+== [[Quiz &amp; Tutos&gt;&gt;page:Explorer]] ==
+)))
+#set ($hql = 'select doc.fullName from XWikiDocument as doc, BaseObject as obj, DateProperty as pdate where obj.className = :clazz and obj.name = doc.fullName and pdate.id.id = obj.id and pdate.id.name = :pdate and doc.hidden = 0 and doc.fullName like :like order by pdate.value desc')
+#set ($query = $services.query.hql($hql))
+#set ($discard = $query.bindValue('clazz', 'XWiki.Article.ArticleClass'))
+#set ($discard = $query.bindValue('pdate', 'publicationDate'))
+#set ($discard = $query.bindValue('like', '%Explorer.%'))
+#set ($discard = $query.setLimit(4))
+#set ($entries = $query.execute())
+#foreach ($entry in $entries)
+  #set ($page = $xwiki.getDocument($entry))
+  #set ($obj = $page.getObject('XWiki.Image.ImageClass'))
+  #set ($headerImage = $obj.getValue('reference'))
+  {{card attachment="$headerImage" reference="$entry"/}}
+
+#end
+(% class="action-read-more" %)(((
+[[Tous les quiz&gt;&gt;doc:Explorer.WebHome||class="btn btn-primary"]]
+)))
+(% class="card-grid-row-separator" %)(((
+)))
+(% class="card-grid-header" %)(((
+== [[Podcasts&gt;&gt;page:Podcasts]] ==
+)))
+#set ($hql = 'select doc.fullName from XWikiDocument as doc, BaseObject as obj, DateProperty as pdate where obj.className = :clazz and obj.name = doc.fullName and pdate.id.id = obj.id and pdate.id.name = :pdate and doc.hidden = 0 and doc.fullName like :like order by doc.creationDate desc')
+#set ($query = $services.query.hql($hql))
+#set ($discard = $query.bindValue('clazz', 'XWiki.Article.ArticleClass'))
+#set ($discard = $query.bindValue('like', '%Podcasts.%'))
+#set ($discard = $query.bindValue('pdate', 'publicationDate'))
+#set ($discard = $query.setLimit(4))
+#set ($entries = $query.execute())
+#foreach ($entry in $entries)
+  #set ($page = $xwiki.getDocument($entry))
+  #set ($obj = $page.getObject('XWiki.Image.ImageClass'))
+  #set ($headerImage = $obj.getValue('reference'))
+  {{card attachment="$headerImage" reference="$entry"/}}
+
+#end
+(% class="action-read-more" %)(((
+[[Tous les podcasts&gt;&gt;doc:Podcasts.WebHome||class="btn btn-primary"]]
+)))
+(% class="card-grid-row-separator" %)(((
+)))
+(% class="card-grid-header" %)(((
+== [[Analyses&gt;&gt;page:Comprendre]] ==
+)))
+#set ($hql = 'select doc.fullName from XWikiDocument as doc, BaseObject as obj, DateProperty as pdate where doc.fullName like :like and obj.className = :clazz and obj.name = doc.fullName and pdate.id.id = obj.id and pdate.id.name = :pdate and doc.hidden = 0 order by pdate.value desc')
+#set ($query = $services.query.hql($hql))
+#set ($discard = $query.bindValue('clazz', 'XWiki.Article.ArticleClass'))
+#set ($discard = $query.bindValue('like', 'Comprendre%'))
+#set ($discard = $query.bindValue('pdate', 'publicationDate'))
+#set ($discard = $query.setLimit(4))
+#set ($entries = $query.execute())
+#foreach ($entry in $entries)
+  #set ($page = $xwiki.getDocument($entry))
+  #set ($obj = $page.getObject('XWiki.Image.ImageClass'))
+  #set ($headerImage = $obj.getValue('reference'))
+  {{card attachment="$headerImage" reference="$entry" position="0 0" class="card-report"/}}
+
+#end
+(% class="action-read-more" %)(((
+[[Toutes les analyses&gt;&gt;doc:Comprendre.WebHome||class="btn btn-primary"]]
+)))
+(% class="card-grid-row-separator" %)(((
+)))
+(% class="card-grid-header" %)(((
+== Cartes mensuelles des fact-checks EDMO ==
+)))
+#set ($hql = 'select doc.fullName from XWikiDocument as doc, BaseObject as obj, DateProperty as pdate where doc.fullName like :like and obj.className = :clazz and obj.name = doc.fullName and pdate.id.id = obj.id and pdate.id.name = :pdate and doc.hidden = 0 order by pdate.value desc')
+#set ($query = $services.query.hql($hql))
+#set ($discard = $query.bindValue('clazz', 'XWiki.Article.ArticleClass'))
+#set ($discard = $query.bindValue('like', 'Fact-checks.Carte-des-fact-checks%'))
+#set ($discard = $query.bindValue('pdate', 'publicationDate'))
+#set ($discard = $query.setLimit(4))
+#set ($entries = $query.execute())
+#foreach ($entry in $entries)
+  #set ($page = $xwiki.getDocument($entry))
+  #set ($obj = $page.getObject('XWiki.Image.ImageClass'))
+  #set ($headerImage = $obj.getValue('reference'))
+  {{card attachment="$headerImage" reference="$entry" position="0 0" class="card-maps"/}}
+
+#end
+(% class="action-read-more" %)(((
+[[Toutes les cartes EDMO&gt;&gt;path:Main/Search?highlight=false&amp;r=1&amp;sortOrder=desc&amp;sort=score&amp;text=*&amp;f_type=DOCUMENT&amp;facet=true&amp;f_property.XWiki.TagClass.tags_string=Carte%20des%20fact-checks%20EDMO||class="btn btn-primary"]]
+)))
+(% class="card-grid-row-separator" %)(((
+)))
+(% class="card-grid-header" %)(((
+== [[Désinfopédia&gt;&gt;page:Desinfopedia]] ==
+)))
+#set ($entries = [])
+#set ($hql = 'select doc.fullName from XWikiDocument as doc where doc.fullName like :like and doc.hidden = 0 order by doc.creationDate desc')
+#set ($entries = $services.query.hql($hql).bindValue('like', 'Desinfopedia.%').setLimit(4).execute())
+#foreach ($entry in $entries)
+  #set ($page = $xwiki.getDocument($entry))
+  #set ($obj = $page.getObject('XWiki.Image.ImageClass'))
+  #set ($headerImage = $obj.getValue('reference'))
+  {{card attachment="$headerImage" reference="$entry" position="0 0"/}}
+
+#end
+(% class="action-read-more" %)(((
+[[Désinfopédia&gt;&gt;doc:Desinfopedia.WebHome||class="btn btn-primary"]]
+)))
+(% class="card-grid-row-separator" %)(((
+)))
+(% class="card-grid-header" %)(((
+== [[Contactez AFP Factuel par WhatsApp&gt;&gt;page:AFP-Factuel-WhatsApp]] ==
+)))
+#set ($discard = $xwiki.ssx.use('XWiki.DeFacto.WhatsAppBanner'))
+{{include page="XWiki/DeFacto/WhatsAppBanner"/}}
+)))
+##{{/cache}}
+{{/velocity}}</content>
   <object>
     <name>Main.WebHome</name>
     <number>0</number>
-    <className>XWiki.DocumentSheetBinding</className>
-    <guid>24232443-dab0-466b-a1d8-88f0ca22ec17</guid>
+    <className>XWiki.StyleSheetExtension</className>
+    <guid>03520f4f-2371-4f99-bbdf-0289c8fc8b53</guid>
     <class>
-      <name>XWiki.DocumentSheetBinding</name>
+      <name>XWiki.StyleSheetExtension</name>
       <customClass/>
       <customMapping/>
       <defaultViewSheet/>
@@ -31,34 +351,417 @@
       <defaultWeb/>
       <nameField/>
       <validationScript/>
-      <sheet>
+      <cache>
         <cache>0</cache>
-        <classname/>
-        <customDisplay/>
+        <defaultValue>long</defaultValue>
         <disabled>0</disabled>
-        <displayType>input</displayType>
-        <hint/>
-        <idField/>
+        <displayType>select</displayType>
+        <freeText>forbidden</freeText>
+        <largeStorage>0</largeStorage>
         <multiSelect>0</multiSelect>
-        <name>sheet</name>
-        <number>1</number>
-        <picker>1</picker>
-        <prettyName>Sheet</prettyName>
+        <name>cache</name>
+        <number>5</number>
+        <prettyName>Caching policy</prettyName>
         <relationalStorage>0</relationalStorage>
         <separator> </separator>
-        <separators/>
-        <size>30</size>
-        <sort>none</sort>
-        <sql/>
+        <separators>|, </separators>
+        <size>1</size>
         <unmodifiable>0</unmodifiable>
-        <validationMessage/>
-        <validationRegExp/>
-        <valueField/>
-        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
-      </sheet>
+        <values>long|short|default|forbid</values>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </cache>
+      <code>
+        <contenttype>PureText</contenttype>
+        <disabled>0</disabled>
+        <editor>PureText</editor>
+        <name>code</name>
+        <number>2</number>
+        <prettyName>Code</prettyName>
+        <restricted>0</restricted>
+        <rows>20</rows>
+        <size>50</size>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
+      </code>
+      <contentType>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>select</displayType>
+        <freeText>forbidden</freeText>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>contentType</name>
+        <number>6</number>
+        <prettyName>Content Type</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <separators>|, </separators>
+        <size>1</size>
+        <unmodifiable>0</unmodifiable>
+        <values>CSS|LESS</values>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </contentType>
+      <name>
+        <disabled>0</disabled>
+        <name>name</name>
+        <number>1</number>
+        <prettyName>Name</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      </name>
+      <parse>
+        <disabled>0</disabled>
+        <displayFormType>select</displayFormType>
+        <displayType>yesno</displayType>
+        <name>parse</name>
+        <number>4</number>
+        <prettyName>Parse content</prettyName>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.BooleanClass</classType>
+      </parse>
+      <use>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>select</displayType>
+        <freeText>forbidden</freeText>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>use</name>
+        <number>3</number>
+        <prettyName>Use this extension</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <separators>|, </separators>
+        <size>1</size>
+        <unmodifiable>0</unmodifiable>
+        <values>currentPage|onDemand|always</values>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </use>
     </class>
     <property>
-      <sheet>XWiki.DeFacto.Une.HomeSheet</sheet>
+      <cache>long</cache>
+    </property>
+    <property>
+      <code>.card-grid.card-grid-top {
+  .card-grid-header {
+    margin-top: 0;
+
+    h2 {
+      margin-top: 0;
+    }
+
+  }
+}
+
+.card-grid-item.headline {
+  h2 {
+    a {
+      text-transform: none;
+      font-weight: bold;
+    }
+  }
+
+  .card {
+    .card-image-container {
+      flex: 1;
+    }
+  }
+}
+
+.card-grid-item-about {
+  margin-top: 1em;
+}
+
+.instagrams {
+  display: grid;
+  grid-template-columns: 1fr;
+  .instagram-media {
+    min-width: 100% !important;
+  }
+}
+
+.action-read-more {
+  grid-column-end: -1;
+  text-align: right;
+
+  p {
+    margin: 0;
+  }
+
+  .wikiexternallink {
+    background: none;
+  }
+}
+
+
+@media (min-width: @screen-sm-min) {
+  .card-grid.card-grid-top {
+    grid-template-columns: 2fr 1fr;
+
+    .card-grid-header {
+      h2 {
+        margin-top: 10px;
+      }
+    }
+
+    .card {
+      height: 400px;
+    }
+  }
+}
+
+#hierarchy.breadcrumb {
+  display: none !important;
+}
+
+#xwikicontent {
+  padding-top: 0 !important; /** to override InplaceEditing SSX padding */
+}
+.document-header {
+  display: none;
+  + hr {
+    display: none;
+  }
+}
+
+.home-search {
+  max-width: 100%;
+  margin: auto;
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+  input {
+    font-family: @font-family-base;
+    border: 1px solid #d5d5d5;;
+  }
+  .input-group-btn, .btn {
+    font-size: inherit; /** To make sure the search button has the same height as the text input. */
+  }
+}
+
+#hierarchy_breadcrumb {
+  display: none;
+}
+
+.box {
+  padding: 12px;
+
+  .box-text {
+    padding: 1em 2em;
+    background: rgba(10,10,10,0.6);
+    color: white;
+    border: 1px solid #ddd;
+    font-size: 0.9em;
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.card-grid-item-body {
+  border: 1px solid #ddd;
+  padding: 0.5em 1em;
+
+  .defacto-about-body {
+    padding: 0.5em 0;
+  }
+}
+
+.card-grid.card-grid-top {
+  margin-top: 0;
+  padding-bottom: 0;
+}
+
+.card-grid-newsletter {
+  background: #ffcd02;
+  padding: 0.5em 1em;
+  p {
+    margin: 0;
+  }
+}
+
+@media (min-width: @screen-sm-min) {
+  .home-search {
+    max-width: 60%;
+  }
+
+  .box {
+    padding: 30px 40px;
+    .box-text {
+      font-size: 1em;
+    }
+  }
+
+  .card-grid.card-grid-home {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+
+    .card-grid-newsletter {
+      grid-column: ~"1 / -1";
+    }
+
+    .card-grid-header {
+      grid-column: ~"1 / -1";
+    }
+  }
+
+  /**
+  .semiochecks-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-column: ~"1 / -1";
+    grid-column-gap: 1em;
+  }
+  */
+
+  .card-grid.card-grid-top {
+    grid-column-gap: 2em;
+  }
+}
+
+.fact-check-video .video-js {
+  background: #d1173e !important;
+}
+
+@media (min-width: @screen-md-min) {
+
+  .searchgrid-grid-item .card {
+    height: 350px;
+  }
+
+  .card {
+    height: 350px;
+    .card-image-container {
+      flex-grow: 0;
+      flex-basis: 60%;
+    }
+  }
+
+  .card {
+    &amp;.card-factcheck, &amp;.card-report {
+      height: 450px;
+      .card-image-container {
+        flex-grow: 0;
+        flex-basis: 40%;
+      }
+    }
+
+    &amp;.card-factcheck-video {
+      height: 600px;
+      .card-image-container {
+        flex-grow: 0;
+        flex-basis: 65%;
+      }
+    }
+  }
+
+  .instagrams {
+    grid-column-start: 1;
+    grid-column-end: 5;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-column-gap: 1em;
+  }
+
+  .card.card-large .card-image-container {
+  }
+}
+
+@media (max-width: @screen-sm-min) {
+  .card {
+    margin-bottom: 1em;
+  }
+}
+
+
+.xwiki-carousel.carousel-article-picks {
+  border: none;
+  .carousel-control {
+    background-image: none;
+  }
+
+  .xwiki-carousel-slide {
+    padding: 0;
+
+    .xwiki-carousel-slide-body {
+      flex-direction: column;
+
+      h2 {
+        margin-top: 0;
+        font-size: 20px;
+
+        a {
+          color: #000;
+          font-weight: bold;
+        }
+      }
+
+      .card {
+        &amp;:hover {
+          .card-image-container {
+            .card-image, .card-image-placeholder {
+              transform: none;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.instagram {
+  width: 100%;
+  img {
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+  }
+}
+
+.card-factcheck-video {
+  img {
+    object-position: 0 30% !important;
+  }
+
+  &amp;.les-surligneurs {
+    img {
+      object-position: 0 45% !important;
+    }
+  }
+}
+
+@media (min-width: @screen-lg-min) {
+  .card-factcheck-video {
+    img {
+      object-position: 0 0 !important;
+    }
+  }
+}
+
+.card {
+  .card-image-container {
+    flex: 40% !important;
+  }
+}
+
+.card.card-factcheck .card-image-container {
+  flex: unset !important;
+}
+
+.card-image-container.Actus\.DE-FACTO-2-0-Conference-finale\.WebHome img {
+  object-fit: contain !important;
+}</code>
+    </property>
+    <property>
+      <contentType>LESS</contentType>
+    </property>
+    <property>
+      <name/>
+    </property>
+    <property>
+      <parse/>
+    </property>
+    <property>
+      <use>currentPage</use>
     </property>
   </object>
 </xwikidoc>

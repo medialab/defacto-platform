@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.Review.ClaimReviewJsonUIX" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.Review.ClaimReviewJsonUIX" locale="">
   <web>XWiki.DeFacto.Review</web>
   <name>ClaimReviewJsonUIX</name>
   <language/>
@@ -57,7 +57,7 @@
         <separators>|, </separators>
         <size>5</size>
         <unmodifiable>0</unmodifiable>
-        <values>action=Action|doc.reference=Document|icon.theme=Thème des icônes|locale=Langue|rendering.defaultsyntax=Default syntax|rendering.restricted=Restricted|rendering.targetsyntax=Target syntax|request.base=URL de base pour la requête|request.parameters=Paramètres de la requête|request.url=URL de la requête|request.wiki=Wiki de la requête|user=Utilisateur|wiki=Wiki</values>
+        <values>action=Action|doc.reference=Document|doc.revision|icon.theme=Thème des icônes|locale=Langue|rendering.defaultsyntax=Syntaxe par défaut|rendering.restricted=Restreint|rendering.targetsyntax=Syntaxe cible|request.base=URL de base pour la requête|request.cookies|request.headers|request.parameters=Paramètres de la requête|request.remoteAddr|request.session|request.url=URL de la requête|request.wiki=Wiki de la requête|sheet|user=Utilisateur|wiki=Wiki</values>
         <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
       </async_context>
       <async_enabled>
@@ -77,6 +77,7 @@
         <name>content</name>
         <number>1</number>
         <prettyName>Executed Content</prettyName>
+        <restricted>0</restricted>
         <rows>25</rows>
         <size>120</size>
         <unmodifiable>0</unmodifiable>
@@ -107,6 +108,7 @@
         <name>parameters</name>
         <number>7</number>
         <prettyName>Extension Parameters</prettyName>
+        <restricted>0</restricted>
         <rows>10</rows>
         <size>40</size>
         <unmodifiable>0</unmodifiable>

@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.Media.MediaTemplateProvider" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.Media.MediaTemplateProvider" locale="">
   <web>XWiki.DeFacto.Media</web>
   <name>MediaTemplateProvider</name>
   <language/>
@@ -245,7 +245,10 @@
       <terminal>0</terminal>
     </property>
     <property>
-      <visibilityRestrictions/>
+      <visibilityRestrictions>
+        <value>XWiki</value>
+        <value>Medias</value>
+      </visibilityRestrictions>
     </property>
   </object>
 </xwikidoc>

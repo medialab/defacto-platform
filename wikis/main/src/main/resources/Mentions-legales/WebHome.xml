@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="Mentions-legales.WebHome" locale="">
+<xwikidoc version="1.6" reference="Mentions-legales.WebHome" locale="">
   <web>Mentions-legales</web>
   <name>WebHome</name>
   <language/>
@@ -16,9 +16,44 @@
   <minorEdit>false</minorEdit>
   <syntaxId>xwiki/2.1</syntaxId>
   <hidden>false</hidden>
-  <content>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Venenatis lectus magna fringilla urna. Vitae nunc sed velit dignissim sodales ut. Nunc mi ipsum faucibus vitae aliquet nec ullamcorper sit. Velit dignissim sodales ut eu. Mauris commodo quis imperdiet massa tincidunt nunc pulvinar sapien. Molestie a iaculis at erat pellentesque adipiscing commodo elit. Erat pellentesque adipiscing commodo elit at imperdiet dui accumsan. Id volutpat lacus laoreet non curabitur. Dictum non consectetur a erat nam. Tellus id interdum velit laoreet id donec ultrices. Rhoncus urna neque viverra justo nec ultrices dui sapien. Sit amet justo donec enim diam vulputate. Sollicitudin tempor id eu nisl nunc. Tincidunt tortor aliquam nulla facilisi cras fermentum. Gravida arcu ac tortor dignissim convallis aenean et. Nulla pellentesque dignissim enim sit amet venenatis urna cursus eget.
+  <content>**Éditeur du Site** :
 
-Dolor sit amet consectetur adipiscing elit pellentesque habitant morbi. Tristique nulla aliquet enim tortor. Mauris pellentesque pulvinar pellentesque habitant morbi tristique. Nec tincidunt praesent semper feugiat nibh sed. Pellentesque adipiscing commodo elit at imperdiet dui accumsan. Non sodales neque sodales ut etiam sit amet nisl. Magna ac placerat vestibulum lectus mauris ultrices eros in. Facilisis gravida neque convallis a cras semper. Lobortis scelerisque fermentum dui faucibus in. Lectus magna fringilla urna porttitor rhoncus dolor. Mattis ullamcorper velit sed ullamcorper morbi tincidunt. Netus et malesuada fames ac. Pharetra convallis posuere morbi leo urna molestie at elementum eu. Diam sit amet nisl suscipit adipiscing bibendum.
+Agence France-Presse, organisme autonome doté de la personnalité civile, immatriculé au Registre du Commerce et des Sociétés de Paris sous le numéro 775.658.354, dont le siège social est situé 11/15 place de la Bourse, 75 002 Paris.
 
-Purus gravida quis blandit turpis cursus in hac habitasse. Eros donec ac odio tempor orci dapibus ultrices. Quam lacus suspendisse faucibus interdum posuere lorem ipsum. Sed tempus urna et pharetra pharetra massa massa. Congue nisi vitae suscipit tellus mauris a diam. Elit pellentesque habitant morbi tristique senectus et netus et. Fames ac turpis egestas integer eget aliquet nibh praesent tristique. Nisi scelerisque eu ultrices vitae auctor eu augue. Sed turpis tincidunt id aliquet risus feugiat in ante. Nisi quis eleifend quam adipiscing vitae proin sagittis nisl. Mi bibendum neque egestas congue quisque egestas.</content>
+Téléphone : 01 40 41 46 46
+
+Courriel : contact@afp.com
+
+
+**Directeur de la publication du Site** : Fabrice FRIES, Président-Directeur Général de l’Agence France-Presse
+
+
+**Responsabilité éditoriale :**
+
+DE FACTO est un projet conjoint de l’Agence France-Presse, les Surligneurs, France Télévisions, 20 Minutes France, Libération, l’Université Paris II Panthéon-Assas, la Fondation Descartes, le CLEMI, Entre les lignes, Mediaconnect et XWiki** **(ci-après les « Partenaires du Projet »).
+
+
+Le Contenu est publié sous la responsabilité éditoriale du Partenaire du Projet sous le nom duquel il est publié sur le Site.
+
+
+Pour toute contestation éditoriale, le Partenaire du Projet concerné peut être contacté à l’adresse suivante :
+
+contact@defacto-observatoire.fr
+
+
+**Maintenance et hébergement du Site** :
+
+Le Site est maintenu par la société XWiki SAS, dont le siège social est situé 4 rue du Faubourg Poissonnière, 75010 Paris, France, et hébergé sur des serveurs fournis par :
+
+OVH
+
+SAS au capital de 10 000 000 € RCS Roubaix - Tourcoing 424 761 419 00045
+
+Code APE 6202A - N° TVA : FR 22 424 761 419
+
+Siège social : 2 rue Kellermann 59100 Roubaix - France.
+
+Pour contacter OVH :  [[www.ovh.com&gt;&gt;url:https://www.ovh.com]]
+
+XWiki SAS s'efforce de fournir une continuité de disponibilité du site web aux utilisateurs. Toutefois, XWiki SAS ne pourra en aucun cas être tenu responsable de toute interruption de service du site web.</content>
 </xwikidoc>

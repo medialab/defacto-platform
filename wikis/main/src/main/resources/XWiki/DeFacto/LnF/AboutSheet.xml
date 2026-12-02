@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.LnF.AboutSheet" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.LnF.AboutSheet" locale="">
   <web>XWiki.DeFacto.LnF</web>
   <name>AboutSheet</name>
   <language/>
@@ -27,7 +27,6 @@
         &lt;li role="presentation" class="active"&gt;&lt;a href="#presentation" aria-controls="presentation" role="tab" data-toggle="tab"&gt;Présentation&lt;/a&gt;&lt;/li&gt;
         &lt;li role="presentation"&gt;&lt;a href="#qui-sommes-nous" aria-controls="qui-sommes-nous" role="tab" data-toggle="tab"&gt;Qui sommes-nous ?&lt;/a&gt;&lt;/li&gt;
         &lt;li role="presentation"&gt;&lt;a href="#reseau" aria-controls="reseau" role="tab" data-toggle="tab"&gt;Le réseau européen&lt;/a&gt;&lt;/li&gt;
-        &lt;li role="presentation"&gt;&lt;a href="#presse" aria-controls="presse" role="tab" data-toggle="tab"&gt;Revue de presse&lt;/a&gt;&lt;/li&gt;
       &lt;/ul&gt;
     {{/html}}
     #else
@@ -85,6 +84,7 @@
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>
@@ -192,6 +192,68 @@
 @media (min-width: @screen-md-min) {
   #qui-sommes-nous .row:not(:first-of-type) img {
     padding: 2em;
+  }
+}
+
+.partner {
+  display: grid;
+  align-items: center;
+  grid-column-gap: 4em;
+  margin-top: 3rem;
+
+  .wikiexternallink {
+    background: none;
+    padding: 0;
+  }
+
+  grid-template-areas:
+    "header"
+    "logo"
+    "description";
+  .logo {
+    grid-area: logo;
+    text-align: center;
+    img {
+      max-width: 200px;
+    }
+  }
+
+  .info {
+    grid-area: description;
+  }
+
+  h2 {
+    grid-area: header;
+    display: none;
+  }
+
+  &amp;.les-surligneurs {
+    img {
+      padding: 20px;
+    }
+  }
+
+  &amp;.partner-20-minutes {
+    img {
+      padding: 5px;
+    }
+  }
+
+  &amp;.carism {
+    img {
+      max-width: 250px;
+    }
+  }
+}
+
+@media (min-width: @screen-sm-min) {
+  .partner {
+    grid-template-areas:
+      "header header"
+      "logo   description";
+    grid-template-columns: 300px 10fr;
+    grid-row-gap: 1rem;
+    margin-top: 0;
   }
 }</code>
     </property>

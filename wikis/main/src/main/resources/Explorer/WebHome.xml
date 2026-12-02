@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="Explorer.WebHome" locale="">
+<xwikidoc version="1.6" reference="Explorer.WebHome" locale="">
   <web>Explorer</web>
   <name>WebHome</name>
   <language/>
@@ -11,22 +11,69 @@
   <author>xwiki:XWiki.Admin</author>
   <contentAuthor>xwiki:XWiki.Admin</contentAuthor>
   <version>1.1</version>
-  <title>Explorer</title>
+  <title>Quiz &amp; Tutos</title>
   <comment/>
   <minorEdit>false</minorEdit>
   <syntaxId>xwiki/2.1</syntaxId>
   <hidden>false</hidden>
   <content>(% class="box defacto-box" %)
 (((
-Retrouvez dans cette rubrique des outils, des vidéos, des tutos à destination des enseignants, des éducateurs et des familles pour explorer l'univers du fact-checking et de l'éducation aux médias et à l'information et pour apprendre à mieux s'informer.
-)))</content>
+Retrouvez dans cette rubrique des outils, des vidéos, des tutos mis au point par le [[CLEMI&gt;&gt;https://www.clemi.fr]] ou l'[[AFP&gt;&gt;https://www.afp.com]] à destination des enseignants, éducateurs et familles pour explorer l'univers du fact-checking et de l'éducation aux médias et à l'information, ainsi que pour apprendre à mieux s'informer.
+)))
+
+{{carousel reference="Explorer.Carousel.WebHome"/}}
+
+{{velocity}}
+
+{{html}}
+&lt;ul class="nav nav-tabs" role="tablist"&gt;
+  &lt;li role="presentation"&gt;
+    &lt;a class="defacto-filter" href="$doc.getURL('view', 'tag=Quiz')" data-tag="Quiz" aria-controls="tab" role="tab"&gt;Quiz&lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li role="presentation"&gt;
+    &lt;a class="defacto-filter" href="$doc.getURL('view', 'tag=Tuto')" data-tag="Tuto" aria-controls="tab" role="tab"&gt;Tutos&lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li role="presentation"&gt;
+    &lt;a class="defacto-filter" href="$doc.getURL('view', 'tag=Cours AFP')" data-tag="Cours" aria-controls="tab" role="tab"&gt;Cours en ligne de l'AFP&lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li role="presentation"&gt;
+    &lt;a class="defacto-filter" href="$doc.getURL('view', 'tag=Sémio-check')" data-tag="Sémio-check" aria-controls="tab" role="tab"&gt;Sémio-checks&lt;/a&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+{{/html}}
+
+(% class="tab-content" %)(((
+  #set ($tag = "$!request.tag")
+  #if ($tag == '')
+    #set ($tag = 'Quiz')
+  #end
+  (% role="tabpanel" class="tab-pane active" id="tab" %)(((
+  #if ($tag == 'Sémio-check')
+  
+  
+    (% class="box defacto-box" %)
+    (((
+    La désinformation utilise souvent des images pour accréditer des contenus trompeurs et manipulateurs. En conséquence, les fact-checks présentent souvent une analyse où la vérification des images est cruciale pour établir le caractère mensonger d’un contenu. A partir de ce constat, l’équipe du CARISM investie dans le projet DE FACTO a décidé de proposer un dispositif pédagogique entièrement dédié à la désinformation par l’image, afin d’identifier les manières de tromper par des visuels trafiqués, fabriqués, tronqués. Quels procédés sémiotiques sont à l’œuvre pour fabriquer de l’infox visuelle ? C’est pour répondre à cette question et aider chacun à prendre conscience des techniques de manipulation, que nous avons mis au point une méthode décortiquant la désinformation en images, que nous nommons donc “sémio-check”. C’est à nos yeux un complément d’approche par rapport aux fact-checks classiques.
+    )))
+  #end
+{{searchGrid class="XWiki.Article.ArticleClass" showHidden="false"
+        sortable="publicationDate"
+        sort="publicationDate:desc" facets="XWiki.TagClass.tags,media" cols="1" limit="21"
+        itemDisplayer="XWiki.DeFacto.CardSearchGridItemDisplayer"
+        filter="f_space_facet=0/Explorer."
+        #if ($tag != '')filter="f_property.XWiki.TagClass.tags_string=$tag"#end/}}
+  )))
+)))
+
+{{/velocity}}
+</content>
   <object>
     <name>Explorer.WebHome</name>
     <number>0</number>
-    <className>XWiki.DocumentSheetBinding</className>
-    <guid>2445822e-fbc3-4e92-957d-29e075987b49</guid>
+    <className>XWiki.JavaScriptExtension</className>
+    <guid>1136ad5d-b077-4527-b603-91cbd09ae2fe</guid>
     <class>
-      <name>XWiki.DocumentSheetBinding</name>
+      <name>XWiki.JavaScriptExtension</name>
       <customClass/>
       <customMapping/>
       <defaultViewSheet/>
@@ -34,34 +81,265 @@ Retrouvez dans cette rubrique des outils, des vidéos, des tutos à destination 
       <defaultWeb/>
       <nameField/>
       <validationScript/>
-      <sheet>
+      <cache>
         <cache>0</cache>
-        <classname/>
-        <customDisplay/>
+        <defaultValue>long</defaultValue>
         <disabled>0</disabled>
-        <displayType>input</displayType>
-        <hint/>
-        <idField/>
+        <displayType>select</displayType>
+        <freeText>forbidden</freeText>
+        <largeStorage>0</largeStorage>
         <multiSelect>0</multiSelect>
-        <name>sheet</name>
-        <number>1</number>
-        <picker>1</picker>
-        <prettyName>Sheet</prettyName>
+        <name>cache</name>
+        <number>5</number>
+        <prettyName>Caching policy</prettyName>
         <relationalStorage>0</relationalStorage>
         <separator> </separator>
-        <separators/>
+        <separators>|, </separators>
+        <size>1</size>
+        <unmodifiable>0</unmodifiable>
+        <values>long|short|default|forbid</values>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </cache>
+      <code>
+        <contenttype>PureText</contenttype>
+        <disabled>0</disabled>
+        <editor>PureText</editor>
+        <name>code</name>
+        <number>2</number>
+        <prettyName>Code</prettyName>
+        <restricted>0</restricted>
+        <rows>20</rows>
+        <size>50</size>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
+      </code>
+      <name>
+        <disabled>0</disabled>
+        <name>name</name>
+        <number>1</number>
+        <prettyName>Name</prettyName>
         <size>30</size>
-        <sort>none</sort>
-        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      </name>
+      <parse>
+        <disabled>0</disabled>
+        <displayFormType>select</displayFormType>
+        <displayType>yesno</displayType>
+        <name>parse</name>
+        <number>4</number>
+        <prettyName>Parse content</prettyName>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.BooleanClass</classType>
+      </parse>
+      <use>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>select</displayType>
+        <freeText>forbidden</freeText>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>use</name>
+        <number>3</number>
+        <prettyName>Use this extension</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <separators>|, </separators>
+        <size>1</size>
+        <unmodifiable>0</unmodifiable>
+        <values>currentPage|onDemand|always</values>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </use>
+    </class>
+    <property>
+      <cache>long</cache>
+    </property>
+    <property>
+      <code>require(['jquery', 'bootstrap'], function($) {
+  'use strict';
+
+  const searchParams = new URLSearchParams(window.location.search);
+  let tag = searchParams.get('tag') ? searchParams.get('tag') : 'Quiz';
+  if (tag == 'Cours AFP') {
+    tag = 'Cours';
+  }
+  var tab = $('.nav-tabs a[data-tag="' + tag + '"]');
+  tab.parent().addClass('active');
+});</code>
+    </property>
+    <property>
+      <name/>
+    </property>
+    <property>
+      <parse>0</parse>
+    </property>
+    <property>
+      <use>currentPage</use>
+    </property>
+  </object>
+  <object>
+    <name>Explorer.WebHome</name>
+    <number>0</number>
+    <className>XWiki.Section.SectionClass</className>
+    <guid>f4a27d74-a80d-460c-bc4b-d1083e84466c</guid>
+    <class>
+      <name>XWiki.Section.SectionClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <content>
+        <customDisplay>{{include reference="AppWithinMinutes.Content"/}}</customDisplay>
+        <disabled>0</disabled>
+        <hint/>
+        <name>content</name>
+        <number>2</number>
+        <prettyName>Content</prettyName>
+        <script/>
         <unmodifiable>0</unmodifiable>
         <validationMessage/>
         <validationRegExp/>
-        <valueField/>
-        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
-      </sheet>
+        <classType>com.xpn.xwiki.objects.classes.ComputedFieldClass</classType>
+      </content>
+      <title>
+        <customDisplay>{{include reference="AppWithinMinutes.Title"/}}</customDisplay>
+        <disabled>0</disabled>
+        <hint/>
+        <name>title</name>
+        <number>1</number>
+        <prettyName>Title</prettyName>
+        <script/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.ComputedFieldClass</classType>
+      </title>
+    </class>
+  </object>
+  <object>
+    <name>Explorer.WebHome</name>
+    <number>0</number>
+    <className>XWiki.StyleSheetExtension</className>
+    <guid>f6effb5e-f06a-475d-a456-a410af55e357</guid>
+    <class>
+      <name>XWiki.StyleSheetExtension</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <cache>
+        <cache>0</cache>
+        <defaultValue>long</defaultValue>
+        <disabled>0</disabled>
+        <displayType>select</displayType>
+        <freeText>forbidden</freeText>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>cache</name>
+        <number>5</number>
+        <prettyName>Caching policy</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <separators>|, </separators>
+        <size>1</size>
+        <unmodifiable>0</unmodifiable>
+        <values>long|short|default|forbid</values>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </cache>
+      <code>
+        <contenttype>PureText</contenttype>
+        <disabled>0</disabled>
+        <editor>PureText</editor>
+        <name>code</name>
+        <number>2</number>
+        <prettyName>Code</prettyName>
+        <restricted>0</restricted>
+        <rows>20</rows>
+        <size>50</size>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
+      </code>
+      <contentType>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>select</displayType>
+        <freeText>forbidden</freeText>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>contentType</name>
+        <number>6</number>
+        <prettyName>Content Type</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <separators>|, </separators>
+        <size>1</size>
+        <unmodifiable>0</unmodifiable>
+        <values>CSS|LESS</values>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </contentType>
+      <name>
+        <disabled>0</disabled>
+        <name>name</name>
+        <number>1</number>
+        <prettyName>Name</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      </name>
+      <parse>
+        <disabled>0</disabled>
+        <displayFormType>select</displayFormType>
+        <displayType>yesno</displayType>
+        <name>parse</name>
+        <number>4</number>
+        <prettyName>Parse content</prettyName>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.BooleanClass</classType>
+      </parse>
+      <use>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>select</displayType>
+        <freeText>forbidden</freeText>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>use</name>
+        <number>3</number>
+        <prettyName>Use this extension</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <separators>|, </separators>
+        <size>1</size>
+        <unmodifiable>0</unmodifiable>
+        <values>currentPage|onDemand|always</values>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </use>
     </class>
     <property>
-      <sheet>XWiki.DeFacto.MediaLiteracy.HomeSheet</sheet>
+      <cache>long</cache>
+    </property>
+    <property>
+      <code>.searchgrid-grid-item .card .card-image-container .card-image {
+  object-position: 50% 0 !important;
+}</code>
+    </property>
+    <property>
+      <contentType/>
+    </property>
+    <property>
+      <name/>
+    </property>
+    <property>
+      <parse/>
+    </property>
+    <property>
+      <use>currentPage</use>
     </property>
   </object>
 </xwikidoc>

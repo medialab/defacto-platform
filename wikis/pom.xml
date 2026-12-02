@@ -12,6 +12,5 @@
   <packaging>pom</packaging>
   <modules>
     <module>main</module>
-    <module>main-upgrade</module>
   </modules>
 </project>

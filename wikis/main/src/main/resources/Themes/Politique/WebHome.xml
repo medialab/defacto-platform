@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="Themes.Politique.WebHome" locale="">
+<xwikidoc version="1.6" reference="Themes.Politique.WebHome" locale="">
   <web>Themes.Politique</web>
   <name>WebHome</name>
   <language/>
@@ -45,8 +45,5 @@
         <classType>com.xpn.xwiki.objects.classes.ComputedFieldClass</classType>
       </title>
     </class>
-    <property>
-      <title/>
-    </property>
   </object>
 </xwikidoc>

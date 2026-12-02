@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.LnF.WebHome" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.LnF.WebHome" locale="">
   <web>XWiki.DeFacto.LnF</web>
   <name>WebHome</name>
   <language/>
@@ -16,5 +16,5 @@
   <minorEdit>false</minorEdit>
   <syntaxId>xwiki/2.1</syntaxId>
   <hidden>true</hidden>
-  <content/>
+  <content>{{children/}}</content>
 </xwikidoc>

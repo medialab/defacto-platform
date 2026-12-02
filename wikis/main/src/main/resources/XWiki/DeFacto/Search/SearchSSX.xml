@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.Search.SearchSSX" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.Search.SearchSSX" locale="">
   <web>XWiki.DeFacto.Search</web>
   <name>SearchSSX</name>
   <language/>
@@ -57,6 +57,7 @@
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>

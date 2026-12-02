@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.Une.UneConfig" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.Une.UneConfig" locale="">
   <web>XWiki.DeFacto.Une</web>
   <name>UneConfig</name>
   <language/>
@@ -31,6 +31,118 @@
       <defaultWeb/>
       <nameField/>
       <validationScript/>
+      <articlePick1>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>articlePick1</name>
+        <number>4</number>
+        <picker>1</picker>
+        <prettyName>articlePick1</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql>select doc.fullName, doc.title from XWikiDocument as doc, BaseObject as obj where obj.name = doc.fullName and (obj.className = 'XWiki.DeFacto.FactCheck.FactCheckClass' or obj.className='XWiki.Article.ArticleClass') and doc.hidden = 0 order by doc.title</sql>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.DBListClass</classType>
+      </articlePick1>
+      <articlePick2>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>articlePick2</name>
+        <number>5</number>
+        <picker>1</picker>
+        <prettyName>articlePick2</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql>select doc.fullName, doc.title from XWikiDocument as doc, BaseObject as obj where obj.name = doc.fullName and (obj.className = 'XWiki.DeFacto.FactCheck.FactCheckClass' or obj.className='XWiki.Article.ArticleClass') and doc.hidden = 0 order by doc.title</sql>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.DBListClass</classType>
+      </articlePick2>
+      <articlePick3>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>articlePick3</name>
+        <number>6</number>
+        <picker>1</picker>
+        <prettyName>articlePick3</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql>select doc.fullName, doc.title from XWikiDocument as doc, BaseObject as obj where obj.name = doc.fullName and (obj.className = 'XWiki.DeFacto.FactCheck.FactCheckClass' or obj.className='XWiki.Article.ArticleClass') and doc.hidden = 0 order by doc.title</sql>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.DBListClass</classType>
+      </articlePick3>
+      <articlePick4>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>articlePick4</name>
+        <number>7</number>
+        <picker>1</picker>
+        <prettyName>articlePick4</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql>select doc.fullName, doc.title from XWikiDocument as doc, BaseObject as obj where obj.name = doc.fullName and (obj.className = 'XWiki.DeFacto.FactCheck.FactCheckClass' or obj.className='XWiki.Article.ArticleClass') and doc.hidden = 0 order by doc.title</sql>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.DBListClass</classType>
+      </articlePick4>
       <factCheckPick>
         <cache>0</cache>
         <classname/>
@@ -52,7 +164,7 @@
         <separators/>
         <size>1</size>
         <sort/>
-        <sql>select doc.fullName, doc.title from XWikiDocument as doc, BaseObject as obj where obj.name = doc.fullName and (obj.className = 'XWiki.DeFacto.FactCheck.FactCheckClass' or obj.className = 'XWiki.DeFacto.Resource.ResourceClass') and doc.hidden = 0</sql>
+        <sql>select doc.fullName, doc.title from XWikiDocument as doc, BaseObject as obj where obj.name = doc.fullName and (obj.className = 'XWiki.DeFacto.FactCheck.FactCheckClass' or obj.className='XWiki.Article.ArticleClass') and doc.hidden = 0 order by doc.title</sql>
         <unmodifiable>0</unmodifiable>
         <validationMessage/>
         <validationRegExp/>
@@ -73,6 +185,118 @@
         <validationRegExp/>
         <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
       </factCheckPickHeading>
+      <instagramImage1>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>instagramImage1</name>
+        <number>11</number>
+        <picker>1</picker>
+        <prettyName>instagramImage1</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      </instagramImage1>
+      <instagramImage2>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>instagramImage2</name>
+        <number>12</number>
+        <picker>1</picker>
+        <prettyName>instagramImage2</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      </instagramImage2>
+      <instagramImage3>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>instagramImage3</name>
+        <number>13</number>
+        <picker>1</picker>
+        <prettyName>instagramImage3</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      </instagramImage3>
+      <instagramImage4>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>instagramImage4</name>
+        <number>14</number>
+        <picker>1</picker>
+        <prettyName>instagramImage4</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      </instagramImage4>
+      <instagramURL1>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>instagramURL1</name>
+        <number>15</number>
+        <picker>1</picker>
+        <prettyName>instagramURL1</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      </instagramURL1>
+      <instagramURL2>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>instagramURL2</name>
+        <number>16</number>
+        <picker>1</picker>
+        <prettyName>instagramURL2</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      </instagramURL2>
+      <instagramURL3>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>instagramURL3</name>
+        <number>17</number>
+        <picker>1</picker>
+        <prettyName>instagramURL3</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      </instagramURL3>
+      <instagramURL4>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>instagramURL4</name>
+        <number>18</number>
+        <picker>1</picker>
+        <prettyName>instagramURL4</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      </instagramURL4>
       <tags>
         <cache>0</cache>
         <classname/>
@@ -103,17 +327,58 @@
       </tags>
     </class>
     <property>
-      <factCheckPick>Medias.FTVI.Fact-checks.Un-beneficiaire-du-RSA-conditionne-sur-deux-retrouve-t-il-un-emploi-comme-l-affirme-Gabriel-Attal.WebHome</factCheckPick>
+      <articlePick1>Medias.Factuel.Fact-checks.500-000-nouveaux-immigres-par-an-en-France-Attention-a-ce-chiffre-issu-d-un-calcul-biaise.WebHome</articlePick1>
+    </property>
+    <property>
+      <articlePick2>Medias.20-Minutes.Fact-checks.Presidentielle-2027-La-fortune-des-plus-riches-a-t-elle-double-en-dix-ans-comme-le-dit-Raphael-Glucksmann.WebHome</articlePick2>
+    </property>
+    <property>
+      <articlePick3>Medias.Factuel.Fact-checks.Pas-de-discriminations-a-l-emploi-en-France-Ce-que-disent-les-etudes.WebHome</articlePick3>
+    </property>
+    <property>
+      <articlePick4>Fact-checks.Comment-une-fausse-citation-de-Christine-Lagarde-a-ete-amplifiee-par-un-reseau-de-desinformation-sri-lankais.WebHome</articlePick4>
+    </property>
+    <property>
+      <factCheckPick>Medias.Factuel.Fact-checks.500-000-nouveaux-immigres-par-an-en-France-Attention-a-ce-chiffre-issu-d-un-calcul-biaise.WebHome</factCheckPick>
     </property>
     <property>
       <factCheckPickHeading>Choix de la Rédaction</factCheckPickHeading>
     </property>
     <property>
+      <instagramImage1/>
+    </property>
+    <property>
+      <instagramImage2/>
+    </property>
+    <property>
+      <instagramImage3/>
+    </property>
+    <property>
+      <instagramImage4/>
+    </property>
+    <property>
+      <instagramURL1/>
+    </property>
+    <property>
+      <instagramURL2/>
+    </property>
+    <property>
+      <instagramURL3/>
+    </property>
+    <property>
+      <instagramURL4/>
+    </property>
+    <property>
       <tags>
         <value>France</value>
-        <value>Guerre Israël-Hamas</value>
+        <value>Politique</value>
+        <value>Présidentielle 2027</value>
+        <value>IA</value>
+        <value>Environnement</value>
+        <value>Santé</value>
+        <value>Société</value>
         <value>Ukraine</value>
-        <value>Covid-19</value>
+        <value>Moyen-Orient</value>
       </tags>
     </property>
   </object>

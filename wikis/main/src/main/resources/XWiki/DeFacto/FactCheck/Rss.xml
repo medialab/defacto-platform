@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.FactCheck.Rss" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.FactCheck.Rss" locale="">
   <web>XWiki.DeFacto.FactCheck</web>
   <name>Rss</name>
   <language/>
@@ -18,6 +18,11 @@
   <hidden>true</hidden>
   <content>{{include reference="XWiki.DeFacto.RssUtils"/}}
 
+{{velocity}}
+#set ($cacheId = $doc.fullName)
+{{/velocity}}
+
+{{cache id="~{~{velocity~}~}$cacheId ~{~{/velocity~}~}" timeToLive="0"}}
 {{groovy}}
 import com.rometools.rome.feed.synd.*;
 
@@ -122,7 +127,7 @@ entries.each{ entry -&gt;
   def chapeauHtml = services.rendering.render(xdom , "xhtml/1.0");
   entryDescription.setValue(chapeauHtml);
   entry.setDescription(entryDescription);
-  def entryContents = new ArrayList()
+  /*def entryContents = new ArrayList()
   def entryContent = new SyndContentImpl();
   def content = chapeau + "\n\n" + page.content;
   def contentXdom = services.rendering.parse(content, "xwiki/2.1");
@@ -130,7 +135,7 @@ entries.each{ entry -&gt;
   entryContent.setType("text/html");
   entryContent.setValue(renderedContent);
   entryContents.add(entryContent);
-  entry.setContents(entryContents);
+  entry.setContents(entryContents);*/
 
   def claimReviewObj = page.getObject('XWiki.DeFacto.Review.ClaimReviewClass');
   if (claimReviewObj != null) {
@@ -188,5 +193,6 @@ entries.each{ entry -&gt;
   entry.setCategories(categories);
 }
 utils.printFeed(feed, out, xcontext, response)
-{{/groovy}}</content>
+{{/groovy}}
+{{/cache}}</content>
 </xwikidoc>

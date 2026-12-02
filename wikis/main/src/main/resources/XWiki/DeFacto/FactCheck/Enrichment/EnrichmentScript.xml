@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.FactCheck.Enrichment.EnrichmentScript" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.FactCheck.Enrichment.EnrichmentScript" locale="">
   <web>XWiki.DeFacto.FactCheck.Enrichment</web>
   <name>EnrichmentScript</name>
   <language/>
@@ -21,7 +21,7 @@ import groovy.json.JsonOutput;
 import groovy.json.JsonSlurper;
 
 def page = xwiki.getDocument('XWiki.DeFacto.FactCheck.Enrichment.ScPo.WebHome');
-def attachment = page.getAttachment('2024-03-07_045829.json');
+def attachment = page.getAttachment('data-scpo-medialab-2024-05-19_014813.json');
 def content = attachment.getContentAsString();
 
 if (request.action == "run") {
@@ -29,7 +29,7 @@ if (request.action == "run") {
   def object = jsonSlurper.parseText(content);
   object.eachWithIndex{ it, index -&gt;
     def id = it.id;
-    if (index &gt;= 1000) {
+    if (index &lt; 2000) {
       def updateNeeded = false;
       def pageReference = services.model.resolvePage(id);
       def factCheckPage = xwiki.getDocument(pageReference);

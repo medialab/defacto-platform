@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.News.NewsClass" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.News.NewsClass" locale="">
   <web>XWiki.DeFacto.News</web>
   <name>NewsClass</name>
   <language/>
@@ -121,7 +121,7 @@
       <hint/>
       <name>link</name>
       <number>10</number>
-      <picker>1</picker>
+      <picker>0</picker>
       <prettyName>link</prettyName>
       <size>30</size>
       <unmodifiable>0</unmodifiable>

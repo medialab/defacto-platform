@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.Relations.Code.RelationService" locale="">
+<xwikidoc version="1.6" reference="XWiki.Relations.Code.RelationService" locale="">
   <web>XWiki.Relations.Code</web>
   <name>RelationService</name>
   <language/>
@@ -22,17 +22,15 @@
 #macro(displayAddRelationForm $referent)
   {{html clean="false"}}
   &lt;form class="xformInline xwiki-relations-add-form" action=""&gt;
-    &lt;div class="row"&gt;
-      &lt;div class="xwiki-relations-add-suggest col-xs-12"&gt;
+      &lt;div class="xwiki-relations-add-suggest"&gt;
         #set ($parameters = {'name': 'complement', 'class': 'suggest-pages', 'placeholder': 'Select a page'})
         #suggestInput($parameters)
       &lt;/div&gt;
-      &lt;div class="buttonwrapper xwiki-relations-add-actions col-xs-12"&gt;
+      &lt;div class="buttonwrapper xwiki-relations-add-actions"&gt;
         &lt;input class="btn btn-primary" type="submit" value="$services.localization.render('relations.add.submit')"/&gt;
         &lt;input type="button" class="btn btn-default xwiki-relations-add-cancel" value="$services.localization.render('relations.add.cancel')"/&gt;
         &lt;input type="hidden" name="subject" value="$subject"/&gt;
       &lt;/div&gt;
-    &lt;/div&gt;
   &lt;/form&gt;
   {{/html}}
 #end

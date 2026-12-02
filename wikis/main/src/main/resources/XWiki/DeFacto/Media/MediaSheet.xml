@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.Media.MediaSheet" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.Media.MediaSheet" locale="">
   <web>XWiki.DeFacto.Media</web>
   <name>MediaSheet</name>
   <language/>
@@ -54,22 +54,16 @@
         #end
         )))
       )))
-      {{html clean="false" wiki="false"}}
-      &lt;dl&gt;
-        &lt;dt&gt;Copyright:&lt;/dt&gt;
-        &lt;dd&gt;$object.getValue('copyright')&lt;/dd&gt;
-      &lt;/dl&gt;
-      {{/html}}
     )))
     #if ($services.security.authorization.hasAccess('edit', $doc.fullName))
     (% class="col-sm-4" %)(((
       #if ("$!feed" != '')
-        = Import RSS =
+        == Import RSS ==
         (% class="btn btn-primary" %)[[Importer les derniers fact checks&gt;&gt;path:$xwiki.getURL('XWiki.DeFacto.FactCheck.RssFeedImporter', 'view', "action=import&amp;media=$escapetool.url($doc.fullName)&amp;token=$escapetool.url($services.csrf.getToken())")]](%%)
       #end
     )))
     (% class="col-sm-4" %)(((
-      = Nouvel article =
+      == Nouvel article ==
       {{html clean="false"}}
          &lt;form action="$xwiki.getURL('XWiki.DeFacto.FactCheck.Create')" method="POST" class="xform"&gt;
            &lt;input type="hidden" name="form_token" value="$!{services.csrf.getToken()}" /&gt;
@@ -84,40 +78,15 @@
 
   )))
 
-  #set ($columnsProperties = {
-    'doc.title': {"link":"view"},
-    'authors': {'html': true},
-    'themes': {},
-    'reviewRatingAlternateName' : {'class' : 'XWiki.DeFacto.Review.ClaimReviewClass', 'filterable' : 'true', 'sortable' : 'true'},
-    'pdate': {},
-    'published': {},
-    'media': {'type': 'hidden'},
-    'doc.date': {'filterable': true},
-    'doc.creationDate': {'filterable': true},
-    'doc.author': {'link': 'author'},
-    '_actions': {'sortable':false, 'filterable':false, 'html':true, 'actions': ['edit','delete']}
-  })
-  #set ($parent = $services.model.serialize($doc.documentReference.parent, 'compactwiki'))
-  #set ($location = "${parent}")
-  ## We override the default 'queryFilter' in order to include hidden pages whatever the user preferences are, since 
-  ## the hidden field is used to distinguish between a published and non-published article.
-  #set ($options = {
-    'className': 'XWiki.DeFacto.FactCheck.FactCheckClass',
-    'translationPrefix': 'factcheck.livetable.',
-    'tagCloud': true,
-    'rowCount': 10,
-    'maxPages': 10,
-    'selectedColumn': 'doc.creationDate',
-    'defaultOrder': 'desc',
-    'queryFilters': '',
-    'extraParams': "&amp;location=$escapetool.url($location)&amp;media=$escapetool.url($services.model.serialize($doc.documentReference, 'compactwiki'))"
-  })
-  #set ($columns = ['doc.title', 'authors', 'themes', 'reviewRatingAlternateName', 'pdate', 'published', 'media', 'doc.creationDate', 'doc.date','doc.author', '_actions'])
   #if ($isGuest)
-    #set ($discard = $options.remove('queryFilters'))
-    #set ($discard = $columns.remove('published'))
+    $response.sendRedirect($xwiki.getURL('Fact-checks.WebHome'))
+  #else
+    == Fact checks ==
+
+    {{searchGrid class="XWiki.DeFacto.FactCheck.FactCheckClass" showHidden="true"
+      sort="date:desc" facets="hidden,XWiki.TagClass.tags" columns="title,media,date,pdate,hidden" limit="10"
+      filter="f_property.XWiki.DeFacto.FactCheck.FactCheckClass.media_string=$doc.fullName"/}}
   #end
-  == Fact checks ==#livetable('factchecks' $columns $columnsProperties $options)
 #else
   (% class="xform " %)(((
     #set ($object = $doc.getObject('XWiki.DeFacto.Media.MediaClass'))
@@ -196,6 +165,7 @@
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>
@@ -263,7 +233,7 @@
     <property>
       <code>.btn.btn-primary {
   a {
-    color: white;
+    color: @text-color;
   }
 }
 

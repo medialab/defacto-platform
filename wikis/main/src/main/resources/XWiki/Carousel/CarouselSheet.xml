@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.Carousel.CarouselSheet" locale="">
+<xwikidoc version="1.6" reference="XWiki.Carousel.CarouselSheet" locale="">
   <web>XWiki.Carousel</web>
   <name>CarouselSheet</name>
   <language/>
@@ -151,6 +151,7 @@
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>
@@ -209,14 +210,14 @@
   }
 });
 
-require(['jquery', 'xwiki-meta', 'xwiki-suggestPages', 'jquery-ui'], function($, xm) {
+require(['jquery', 'xwiki-meta', 'xwiki-suggestPages', 'jquery-ui'], function($, xm, xsp, jqu) {
   let restURL = xm.restURL;
 
   function updateSlideOrder() {
-    var form = $('#mainContentArea &gt; form');
+    var contentArea = $('#mainContentArea');
     /* We update each slide index rather than updating page references in case the SlideClass contains other 
      * attributes in the future, that we want to keep in order. */
-    form.find('input[name$="_index"]').each(function (index, element) {
+    contentArea.find('input[name$="_index"]').each(function (index, element) {
       $(element).attr('value', index);
     });
   }
@@ -330,6 +331,7 @@ require(['jquery', 'xwiki-meta', 'xwiki-suggestPages', 'jquery-ui'], function($,
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>

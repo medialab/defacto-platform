@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.RssUtils" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.RssUtils" locale="">
   <web>XWiki.DeFacto</web>
   <name>RssUtils</name>
   <language/>
@@ -42,10 +42,15 @@ class RssUtils {
     feed.setImage(image)
     def List&lt;SyndEntry&gt; entries = new ArrayList&lt;&gt;();
     pageList.each{ result -&gt;
-      if (services.security.authorization.hasAccess(Right.VIEW, services.model.resolveDocument(result[0]))) {
+      def page = xwiki.getDocument(result[0])
+
+      if (services.security.authorization.hasAccess(Right.VIEW,
+       services.model.resolveDocument('xwiki:XWiki.XWikiGuest'),
+       services.model.resolveDocument(result[0]))
+         &amp;&amp; page.getObject('XWiki.Quiz.QuizClass') == null) {
+
         def SyndEntry entry = new SyndEntryImpl();
         def List&lt;SyndPerson&gt; eventAuthors = new ArrayList&lt;SyndPerson&gt;();
-        def page = xwiki.getDocument(result[0])
 
         // Define the GUID
         entry.setUri(page.fullName);
@@ -120,6 +125,8 @@ class RssUtils {
     if (xcontext.action == 'get') {
       response.setContentType("application/xml");
       def feedStr = output.outputString(feed, true);
+      feedStr = feedStr.replaceAll(' xmlns:edmo="https://edmo.eu/"', '');
+      feedStr = feedStr.replaceAll('edmo:', '');
       response.setCharacterEncoding('utf-8')
       response.writer.write(feedStr)
       response.flushBuffer()

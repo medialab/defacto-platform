@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.FactCheck.FactCheckSheet" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.FactCheck.FactCheckSheet" locale="">
   <web>XWiki.DeFacto.FactCheck</web>
   <name>FactCheckSheet</name>
   <language/>
@@ -22,6 +22,10 @@
 #set ($discard = $xwiki.jsx.use('XWiki.DeFacto.LnF.TabsJSX'))
 #set ($discard = $xwiki.jsx.use('CookieConsent.Script'))
 #set ($discard = $xwiki.ssx.use('CookieConsent.WebHome'))
+#set ($tags = $doc.getObject('XWiki.TagClass').getValue('tags'))
+#if ($tags != $NULL &amp;&amp; $tags.indexOf('Fact-checks vidéo') &gt;= 0)
+  #set ($discard = $xwiki.ssx.use('XWiki.DeFacto.FactCheck.VideoFactCheckSheet'))
+#end
 #set ($object = $doc.getObject('XWiki.DeFacto.FactCheck.FactCheckClass'))
 #if ($object == $NULL)
   #stop()
@@ -29,7 +33,15 @@
 #set ($claimReview = $doc.getObject('XWiki.DeFacto.Review.ClaimReviewClass'))
 #set ($discard = $doc.use($object))
 #set ($editing = $xcontext.action == 'edit')
-
+#set ($firstMedia = $NULL)
+#set ($media = $object.getValue('media'))
+#if ("$!media" != '')
+  #if ($media.size() &gt; 0)
+    #set ($firstMedia = $xwiki.getDocument($media[0]))
+  #else
+    #set ($firstMedia = $xwiki.getDocument($media))
+  #end
+#end
 (% class="xform defacto-fact-check" %)(((
 
 #if ($editing)
@@ -99,9 +111,10 @@
     = $doc.displayPrettyName('content', false, false) =
     $doc.display('content')
 
+    #*
     = $doc.displayPrettyName('themes', false, false) =
     $doc.display('themes')
-
+    *#
     = Tags =
     #set ($tagObject = $doc.getObject('XWiki.TagClass'))
     #set ($tags = $tagObject.getValue('tags'))
@@ -166,11 +179,7 @@
     #end
     {{/info}}
   #end
-  (% class="defacto-fact-check-title" %)(((
-    = $doc.displayTitle =
-  )))
-  #set ($media = $object.getValue('media'))
-  #if ($media.indexOf('Surligneurs') &gt;= 0)
+  #if ($firstMedia != $NULL &amp;&amp; $firstMedia.indexOf('Surligneurs') &gt;= 0)
       #set ($itemReviewedAppearanceName = $claimReview.getValue('itemReviewedAppearanceName'))
       #set ($itemReviewedAppearanceUrl = $claimReview.getValue('itemReviewedAppearanceUrl'))
       #set ($reviewRatingAlternateName = $claimReview.getValue('reviewRatingAlternateName'))
@@ -288,9 +297,8 @@
     )))
     #end
   #end
-  #set ($media = $object.getValue('media'))
-  #if ("$!media" != '')
-    #set ($mediaPage = $xwiki.getDocument($media))
+  #if ($firstMedia != $NULL)
+    #set ($mediaPage = $xwiki.getDocument($firstMedia))
     #set ($mediaObject = $mediaPage.getObject('XWiki.DeFacto.Media.MediaClass'))
     #set ($copyright = $mediaObject.getValue('copyright'))
     #if ("$!copyright" != '')
@@ -354,20 +362,22 @@
     #if ($tags.size() &gt; 0)
       (% class="defacto-tags" %)(((
       #foreach ($tag in $tags)
-        * [[$tag&gt;&gt;Main.Search||queryString="f_type=DOCUMENT&amp;f_property.XWiki.TagClass.tags_string=$escapetool.url($tag)&amp;text=*"]]
+        * [[$tag&gt;&gt;Fact-checks.WebHome||queryString="tag=$escapetool.url($tag)"]]
       #end
       )))
     #end
   #end
   #set ($link = $object.getValue('link'))
-  #set ($notice = $mediaObject.getValue('notice'))
+  #if ($mediaObject != $NULL)
+    #set ($notice = $mediaObject.getValue('notice'))
+  #end
   (% class="box defacto-box factcheck-source" %)(((
     #if ($mediaObject != $NULL)
       #set ($mediaSite = $mediaObject.getValue('site'))
       #set ($mediaLogo = $mediaObject.getValue('logo'))
       #if ("$!mediaLogo" != '')
         (% class="factcheck-media-logo" %)(((
-          [[image:$media@$mediaLogo]]
+          [[image:$firstMedia@$mediaLogo]]
         )))
       #end
       {{html clean="false"}}
@@ -375,18 +385,29 @@
         &lt;div class="factcheck-also-published-by-media"&gt;
         Ce fact-check a été également publié par &lt;a href="$escapetool.xml($mediaSite)"&gt;$escapetool.xml($mediaPage.title)&lt;/a&gt; :
         &lt;em&gt;&lt;a href="$escapetool.xml($link)"&gt;$doc.title&lt;/a&gt;&lt;/em&gt;.
+        #if ($mediaPage.fullName == 'Medias.Factuel.WebHome')
+        &lt;hr/&gt;
+        En savoir plus sur le fact-checking à l'AFP : &lt;a href="$xwiki.getURL('Medias.Factuel.Le-fact-checking-a-l-AFP.WebHome')"&gt;Présentation du service AFP Factuel&lt;/a&gt;.#end
         &lt;/div&gt;
       #else
         &lt;div class="factcheck-also-published-by-media"&gt;
-        Ce fact-check a été également publié par &lt;a href="$escapetool.xml($mediaSite)"&gt;$escapetool.xml($mediaPage.title)&lt;/a&gt;.
+        Ce fact-check a été publié par &lt;a href="$escapetool.xml($mediaSite)"&gt;$escapetool.xml($mediaPage.title)&lt;/a&gt;.
         &lt;/div&gt;
       #end
-      #if ("$!notice" != '')
-        &lt;div class="factcheck-media-notice"&gt;
-          #set ($xdom = $services.rendering.parse($notice, 'xwiki/2.1'))
-          $services.rendering.render($xdom, 'html/5.0')
+      &lt;div class="factcheck-media-notice"&gt;
+        #if ("$!notice" != '')
+            &lt;hr/&gt;
+            #set ($xdom = $services.rendering.parse($notice, 'xwiki/2.1'))
+            $services.rendering.render($xdom, 'html/5.0')
+        #end
+        #if ($mediaPage.fullName == 'Medias.Factuel.WebHome' || $mediaPage.fullName == 'Medias.CheckNews.WebHome')
+          &lt;hr/&gt;
+          &lt;div class="factcheck-republication-notice"&gt;
+          &lt;div class="republication-button" href="#factcheck-republication-modal" title="Republier" data-toggle="modal" data-target="#factcheck-republication-modal" style="cursor: pointer; margin-bottom: 5px;"&gt;&lt;span style="background: #ffcd02; border-radius: 4px; padding: 6px 0px; text-transform: uppercase; color: #333; "&gt;Republication&lt;/span&gt;&lt;/div&gt;
+          &lt;div&gt;Si vous êtes un média et souhaitez publier ce Fact-check sur votre site officiel, vous pouvez le faire en acceptant et dans le respect de ces &lt;a href="#" title="Conditions générales d'utilisation" data-toggle="modal" data-target="#factcheck-republication-modal"&gt;Conditions générales d'utilisation&lt;/a&gt;. Après avoir accepté ces Conditions générales d'utilisation, vous pourrez télécharger le Fact-Check pour le publier sur votre site officiel.&lt;/div&gt;
+         &lt;/div&gt;
+        #end
         &lt;/div&gt;
-      #end
       {{/html}}
     #end
   )))
@@ -435,6 +456,7 @@
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>
@@ -501,6 +523,7 @@
       node.attr('value', '');
       form.append(node);
     }
+
     /*form.find('.xwiki-pinned-child-pages li').each(function (index) {
         var reference = $(this).data('reference')
         var node = $('&amp;lt;input type="hidden" class="xwiki-pinned-child-pages-input" name="XWiki.PinnedChildPagesClass_' + objectNumber + '_pinnedChildPages"/&amp;gt;');
@@ -560,6 +583,7 @@
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>
@@ -629,12 +653,8 @@
   overflow-x: hidden; /* The overflowing image rule generates an horizontal overflow that we want to hide. */
 }
 
-#mainContentArea {
-  max-width: inherit;
-}
-
 #document-title {
-  display: none;
+  text-transform: unset;
 }
 
 .document-header + hr {
@@ -648,7 +668,6 @@
   }
   .defacto-fact-check-title {
     h1 {
-      font-size: 1.6em;
       margin-bottom: 0;
       font-weight: 400;
     }
@@ -718,7 +737,7 @@
 
   .defacto-fact-check-body {
     p {
-      margin-bottom: 2em;
+      margin-bottom: 0.8em;
       b, strong {
         font-weight: 500;
       }
@@ -747,7 +766,7 @@
     grid-template-areas: "logo link"
       "notice notice";
     align-items: center;
-    grid-template-columns: 1fr 3fr;
+    grid-template-columns: auto 1fr;
     grid-column-gap: 2em;
 
     .factcheck-media-logo {
@@ -756,6 +775,7 @@
         background: inherit;
       }
       grid-area: logo;
+      max-width: 150px;
     }
 
     .factcheck-also-published-by-media {
@@ -765,8 +785,6 @@
     .factcheck-media-notice {
       /** font-style: italic; */
       font-size: 0.9em;
-      margin-top: 1rem;
-      color: #777;
       grid-area: notice;
     }
   }
@@ -877,19 +895,11 @@ figure {
 @media (min-width: @screen-md-min) {
   .defacto-fact-check {
     font-size: 20px;
-    max-width: 50%;
     margin: auto;
     .defacto-fact-check-title h1 {
-      font-size: 2.4em;
     }
     .defacto-fact-check-header-image {
-      left: 50%;
-      margin-left: -50vw;
-      margin-right: -50vw;
-      max-width: 100vw;
       position: relative;
-      right: 50%;
-      width: 100vw;
       text-align: center;
       img {
         object-fit: fill;
@@ -914,11 +924,6 @@ figure {
     }
   }
 
-  #xdocFooter {
-    max-width: 50%;
-    margin: auto;
-    padding: 0;
-  }
 }
 
 /** Do not display share buttons UIX in the footer since they're already present in the sheet. */
@@ -941,6 +946,10 @@ figure {
       margin: 0;
     }
   }
+}
+
+hr {
+  margin: 12px 0;
 }</code>
     </property>
     <property>

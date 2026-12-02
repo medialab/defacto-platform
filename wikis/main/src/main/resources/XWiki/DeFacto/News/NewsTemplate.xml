@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.News.NewsTemplate" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.News.NewsTemplate" locale="">
   <web>XWiki.DeFacto.News</web>
   <name>NewsTemplate</name>
   <language/>
@@ -17,6 +17,103 @@
   <syntaxId>xwiki/2.1</syntaxId>
   <hidden>true</hidden>
   <content/>
+  <object>
+    <name>XWiki.DeFacto.News.NewsTemplate</name>
+    <number>0</number>
+    <className>XWiki.Abstract.AbstractClass</className>
+    <guid>06276c35-c66f-4d58-8e09-cbe521a04502</guid>
+    <class>
+      <name>XWiki.Abstract.AbstractClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <content>
+        <contenttype>---</contenttype>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <editor>---</editor>
+        <hint/>
+        <name>content</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>content</prettyName>
+        <rows>5</rows>
+        <size>40</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
+      </content>
+    </class>
+    <property>
+      <content/>
+    </property>
+  </object>
+  <object>
+    <name>XWiki.DeFacto.News.NewsTemplate</name>
+    <number>0</number>
+    <className>XWiki.Article.ArticleClass</className>
+    <guid>9ebb03ac-4cf6-499a-a0be-e786f05aaadc</guid>
+    <class>
+      <name>XWiki.Article.ArticleClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <content>
+        <customDisplay>{{include reference="AppWithinMinutes.Content"/}}</customDisplay>
+        <disabled>0</disabled>
+        <hint/>
+        <name>content</name>
+        <number>2</number>
+        <prettyName>Content</prettyName>
+        <script/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.ComputedFieldClass</classType>
+      </content>
+      <publicationDate>
+        <customDisplay/>
+        <dateFormat>dd/MM/yyyy</dateFormat>
+        <disabled>0</disabled>
+        <emptyIsToday>0</emptyIsToday>
+        <hint/>
+        <name>publicationDate</name>
+        <number>3</number>
+        <picker>1</picker>
+        <prettyName>publicationDate</prettyName>
+        <size>20</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.DateClass</classType>
+      </publicationDate>
+      <title>
+        <customDisplay>{{include reference="AppWithinMinutes.Title"/}}</customDisplay>
+        <disabled>0</disabled>
+        <hint/>
+        <name>title</name>
+        <number>1</number>
+        <prettyName>Title</prettyName>
+        <script/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.ComputedFieldClass</classType>
+      </title>
+    </class>
+    <property>
+      <publicationDate>2022-02-03 15:52:06.351</publicationDate>
+    </property>
+  </object>
   <object>
     <name>XWiki.DeFacto.News.NewsTemplate</name>
     <number>0</number>
@@ -126,7 +223,7 @@
         <hint/>
         <name>link</name>
         <number>10</number>
-        <picker>1</picker>
+        <picker>0</picker>
         <prettyName>link</prettyName>
         <size>30</size>
         <unmodifiable>0</unmodifiable>
@@ -210,6 +307,276 @@
     </property>
     <property>
       <type>actu</type>
+    </property>
+  </object>
+  <object>
+    <name>XWiki.DeFacto.News.NewsTemplate</name>
+    <number>0</number>
+    <className>XWiki.Image.ImageClass</className>
+    <guid>33a0938b-e4d3-496e-bc03-344dc0a86314</guid>
+    <class>
+      <name>XWiki.Image.ImageClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <caption>
+        <contenttype>---</contenttype>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <editor>---</editor>
+        <hint/>
+        <name>caption</name>
+        <number>2</number>
+        <picker>1</picker>
+        <prettyName>Caption</prettyName>
+        <rows>5</rows>
+        <size>40</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
+      </caption>
+      <credits>
+        <contenttype>---</contenttype>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <editor>---</editor>
+        <hint/>
+        <name>credits</name>
+        <number>3</number>
+        <picker>1</picker>
+        <prettyName>Credits</prettyName>
+        <rows>5</rows>
+        <size>40</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
+      </credits>
+      <link>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>link</name>
+        <number>5</number>
+        <picker>1</picker>
+        <prettyName>Link</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
+      </link>
+      <metadata>
+        <contenttype>---</contenttype>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <editor>---</editor>
+        <hint/>
+        <name>metadata</name>
+        <number>6</number>
+        <picker>0</picker>
+        <prettyName>Metadata</prettyName>
+        <rows>5</rows>
+        <size>40</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
+      </metadata>
+      <page>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>page</name>
+        <number>7</number>
+        <picker>1</picker>
+        <prettyName>Page</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
+      </page>
+      <reference>
+        <customDisplay>{{velocity}}
+#set ($propertyClass = $object.getxWikiClass().get($name))
+#if ($type == 'edit')
+  #set ($fieldName = "XWiki.Image.ImageClass_${object.number}_reference")
+  ##'data-search-scope': "document:$services.model.serialize($doc.documentReference)",
+  {{html clean="false"}}
+  #set ($attachmentPickerParams = {
+    'id': $fieldName,
+    'name': $fieldName,
+    'data-upload-allowed': $services.security.authorization.hasAccess('edit'),
+    'data-accept': '.jpg,.jpeg,.png,.gif',
+    'value': $value
+  })
+  #attachmentPicker($attachmentPickerParams)
+  {{/html}}
+#elseif ("$!value" != '')
+  {{image reference="$services.model.serialize($object.getReference())"/}}
+#end
+{{/velocity}}
+
+</customDisplay>
+        <disabled>0</disabled>
+        <hint/>
+        <name>reference</name>
+        <number>1</number>
+        <picker>0</picker>
+        <prettyName>Reference</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      </reference>
+      <role>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>role</name>
+        <number>4</number>
+        <picker>0</picker>
+        <prettyName>Role</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      </role>
+    </class>
+    <property>
+      <caption/>
+    </property>
+    <property>
+      <credits/>
+    </property>
+    <property>
+      <link/>
+    </property>
+    <property>
+      <metadata/>
+    </property>
+    <property>
+      <page/>
+    </property>
+    <property>
+      <reference/>
+    </property>
+    <property>
+      <role>main</role>
+    </property>
+  </object>
+  <object>
+    <name>XWiki.DeFacto.News.NewsTemplate</name>
+    <number>0</number>
+    <className>XWiki.Topic.TopicsClass</className>
+    <guid>68eb9e9a-6d1e-478f-8b85-0614efe438d9</guid>
+    <class>
+      <name>XWiki.Topic.TopicsClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <issueTopics>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText>forbidden</freeText>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>1</multiSelect>
+        <name>issueTopics</name>
+        <number>2</number>
+        <picker>1</picker>
+        <prettyName>issueTopics</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql>select doc.fullName, doc.title from XWikiDocument as doc, BaseObject as obj where obj.name = doc.fullName and obj.className = 'XWiki.Topic.TopicClass' and doc.language = '' and doc.fullName not like '%Template%' and doc.fullName not like 'topics.%' order by doc.title</sql>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.DBListClass</classType>
+      </issueTopics>
+      <list>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText>forbidden</freeText>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>1</multiSelect>
+        <name>list</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>list</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql>select doc.fullName, doc.title from XWikiDocument as doc, BaseObject as obj where obj.name = doc.fullName and obj.className = 'XWiki.Topic.TopicClass' and doc.language = '' and doc.fullName not like '%Template%' and doc.fullName like 'topics.%' order by doc.title</sql>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.DBListClass</classType>
+      </list>
+    </class>
+    <property>
+      <issueTopics/>
+    </property>
+    <property>
+      <list/>
     </property>
   </object>
 </xwikidoc>

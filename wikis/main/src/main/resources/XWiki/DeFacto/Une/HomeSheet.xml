@@ -1,13 +1,13 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.Une.HomeSheet" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.Une.HomeSheet" locale="">
   <web>XWiki.DeFacto.Une</web>
   <name>HomeSheet</name>
   <language/>
   <defaultLanguage/>
   <translation>0</translation>
   <creator>xwiki:XWiki.Admin</creator>
-  <parent>WebHome</parent>
+  <parent>xwiki:XWiki.DeFacto.Dev.Une</parent>
   <author>xwiki:XWiki.Admin</author>
   <contentAuthor>xwiki:XWiki.Admin</contentAuthor>
   <version>1.1</version>
@@ -27,7 +27,7 @@
 
 (% class="defacto-home" %)(((
   (% class="defacto-home-block defacto-home-about" %)(((
-     = $services.localization.render('defacto.une.whatIsDeFacto') =
+     = À propos de De Facto =
      (% class="box defacto-box" %)(((
        #if ($services.security.authorization.hasAccess('view', 'Administration.WebHome'))
          {{html clean="false"}}
@@ -37,12 +37,23 @@
          {{/html}}
        #end
 
-       {{include reference="XWiki.DeFacto.Une.QuiSommesNous"/}}
+       {{display reference="XWiki.DeFacto.Une.QuiSommesNous"/}}
 
     )))
   )))
 
   (% class="defacto-home-block defacto-home-explorer" %)(((
+
+    = Fact-check vidéo du jour =
+
+   (% class="fact-check-video" style="border: gray 1px solid;" %)(((
+     {{video reference="Medias.Les-Surligneurs.Fact-checks.La-lumiere-bleue-du-telephone-provoque-t-elle-des-cancers-de-la-peau.WebHome" attachment="lumiere-bleue.mp4" videoPoster="3.png" height="500px"/}}
+   )))
+
+    (% class="defacto-section-link" %)(((
+      [[+ Tous les fact-check vidéos&gt;&gt;||class="view-fact-checks-video" anchor="tag:Fact-checks vidéo"]]
+    )))
+
     = $services.localization.render('defacto.une.agenda') =
 
     {{carousel reference="Actus.Carousel.WebHome" maxTextLength="150" mode="vertical"/}}
@@ -80,11 +91,22 @@
   #end
 
   (% class="defacto-teaser-box defacto-teaser-box-one" %)(((
+  (% class="image" %)(((
+    [[[[image:Explorer.Les-infox-de-l-Histoire-saison-3.WebHome@Visuel-Infox-de-Histoire.png]]&gt;&gt;doc:Explorer.Les-infox-de-l-Histoire-saison-3.WebHome]]
+    )))
+    (% class="info" style="padding: 1rem;"%)(((
+    [["Les Infox de l’Histoire"&gt;&gt;doc:Explorer.Les-infox-de-l-Histoire-saison-3.WebHome]], le podcast de la Fondation Descartes en partenariat avec Franceinfo, revient pour sa troisième saison ! Voyagez à travers les époques au cœur des grands épisodes de désinformation.
+    )))
+  )))
+
+  #*
+  (% class="defacto-teaser-box defacto-teaser-box-one" %)(((
     (% class="defacto-box-icon" %)(((
       $services.icon.render('envelope')
     )))
      [[Abonnez-vous&gt;&gt;Newsletter.WebHome]] à notre newsletter pour rester informé(e) des dernières publications et des événéments ! [[[+]&gt;&gt;Newsletter.WebHome]]
   )))
+  *#
 
   #*
   (% class="defacto-teaser-box defacto-teaser-box-pwa" style="display: none;" %)(((
@@ -125,6 +147,7 @@
         #foreach ($theme in $themes)
           &lt;li role="presentation"&gt;&lt;a class="defacto-filter" href="#$escapetool.xml("theme:$theme[0]")" data-filter-type="theme" data-filter-value="$escapetool.xml($theme[0])" aria-controls="search" role="tab" data-toggle="tab"&gt;$theme[1]&lt;/a&gt;&lt;/li&gt;
         #end
+        &lt;li role="presentation"&gt;&lt;a class="defacto-filter filter-videos" href="#$escapetool.xml("tag:Fact-checks vidéo")" data-filter-type="tag" data-filter-value="$escapetool.xml('Fact-checks vidéo')" aria-controls="search" role="tab" data-toggle="tab"&gt;Fact-checks vidéo&lt;/a&gt;&lt;/li&gt;
         &lt;li role="presentation" class="defacto-filter-media"&gt;
           &lt;div class="btn-group"&gt;
             &lt;button type="button" class="btn dropdown-toggle defacto-media-dropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"&gt;
@@ -212,6 +235,7 @@
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>
@@ -342,14 +366,16 @@ require(['jquery', 'xwiki-events-bridge', 'bootstrap'], function($) {
 
   $(window).on('popstate', function(event) {
     // If there is a request in progress, abort it to prevent its callback from being called.
-    searchRequest &amp;&amp; searchRequest.abort();
-    $('.search-ui').attr('aria-busy', true);
-    var state = event.originalEvent.state;
-    var getURL = XWiki.currentDocument.getURL('get', window.location.search.substr(1));
-    searchRequest = $.get(getURL).done(function(html) {
-      updateSearchUI(html);
-      setSearchUIState(state);
-    });
+    if (searchRequest) {
+      searchRequest &amp;&amp; searchRequest.abort();
+      $('.search-ui').attr('aria-busy', true);
+      var state = event.originalEvent.state;
+      var getURL = XWiki.currentDocument.getURL('get', window.location.search.substr(1));
+      searchRequest = $.get(getURL).done(function(html) {
+        updateSearchUI(html);
+        setSearchUIState(state);
+      });
+    }
   });
 
   // Move the skin extension imports brought by AJAX updates to the head of the page.
@@ -438,8 +464,8 @@ require(['jquery', 'xwiki-events-bridge', 'bootstrap'], function($) {
     var pick = $('.defacto-factcheck-pick');
     if (pick.length &gt; 0) {
       var id = pick.attr('data-id');
-      if (id != undefined) {
-        parameters['exclude'] =  id;
+      if (state['tag'] === undefined &amp;&amp; id !== undefined) {
+        parameters['exclude'] = [id, 'Medias.Les-Surligneurs.Fact-checks.Emmanuel-Macron-pourrait-il-se-presenter-une-3e-fois-a-l-election-presidentielle.WebHome'];
       }
     }
     if (state['tag'] !== undefined) {
@@ -482,6 +508,19 @@ require(['jquery', 'xwiki-events-bridge', 'bootstrap'], function($) {
     tab.tab('show');
   }
   search(0);
+
+  $('.view-fact-checks-video').on('click', function(event) {
+    const link = $(event.target).closest('a');
+    const href = link.attr('href');
+    const regex = /firstIndex=([^&amp;]*)/g;
+    const match = regex.exec(href);
+    const firstIndex = 0;
+    if (match) {
+      firstIndex = match[1];
+    }
+    updateState('tag', 'Fact-checks vidéo');
+    search(firstIndex);
+  });
 
 });</code>
     </property>
@@ -535,6 +574,7 @@ require(['jquery', 'xwiki-events-bridge', 'bootstrap'], function($) {
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>
@@ -624,7 +664,7 @@ require(['jquery', 'xwiki-events-bridge', 'bootstrap'], function($) {
   }
 
   .defacto-home-factcheck-pick {
-    grid-row-start: 1;
+    grid-row-start: 2;
     display: flex;
     flex-direction: column;
     padding-bottom: 19px;
@@ -653,7 +693,13 @@ require(['jquery', 'xwiki-events-bridge', 'bootstrap'], function($) {
   }
 
   .defacto-home-about {
-    grid-row-start: 7;
+    a.link-social-network {
+      background: #2d347a;
+      padding: .3rem .8rem;
+      color: #ffcd00;
+      /*margin-left: .5rem;*/
+    }
+    grid-row-start: 1;
     display: flex;
     flex-direction: column;
     .defacto-box {
@@ -661,6 +707,9 @@ require(['jquery', 'xwiki-events-bridge', 'bootstrap'], function($) {
       color: white;
       font-weight: 400;
       flex-grow: 1;
+      img {
+        padding: 1rem 1rem;
+      }
     }
     .xwiki-defacto-logos {
       display: grid;
@@ -722,10 +771,20 @@ require(['jquery', 'xwiki-events-bridge', 'bootstrap'], function($) {
   }
 
   .defacto-teaser-box-one {
-    grid-row-start: 2;
+    grid-row-start: 4;
     border: 1px solid @darkyellow;
-    padding: 1em;
-    font-size: 1.2em;
+    display: flex;
+    align-items: center;
+    .image {
+      flex-basis: 35%;
+      padding: 1rem;
+    }
+    .info {
+      flex-basis: 65%;
+    }
+    p {
+      margin: 0;
+    }
   }
 
   .defacto-teaser-box-pwa {
@@ -751,7 +810,7 @@ require(['jquery', 'xwiki-events-bridge', 'bootstrap'], function($) {
   }
 
   .defacto-teaser-box-two {
-    grid-row-start: 4;
+    grid-row-start: 3;
     border: 1px solid @darkyellow;
     padding: 1.5em;
     background: url("$xwiki.getAttachmentURL('XWiki.DeFacto.Une.Teaser', 'visuel.jpg')");
@@ -822,6 +881,15 @@ require(['jquery', 'xwiki-events-bridge', 'bootstrap'], function($) {
           border: 1px solid @yellow;
           background-color: @yellow;
           color: black;
+          /**&amp;.filter-videos {
+            background: #7ba3b5;
+            color: white;
+            border: 1px solid #7ba3b5;
+            &amp;:hover, &amp;:focus {
+              background: white;
+              color: #333;
+            }
+          }*/
         }
         &gt; a:hover, &gt; a:focus {
           background: white;
@@ -838,6 +906,11 @@ require(['jquery', 'xwiki-events-bridge', 'bootstrap'], function($) {
               border-radius: 4px 4px 0 0;
               .caret {
                 margin-left: 0.5em;
+              }
+              border: 1px solid #7ba3b5;
+              &amp;:hover, &amp;:focus {
+                background: white;
+                color: #333;
               }
             }
             .dropdown-menu {
@@ -943,6 +1016,10 @@ require(['jquery', 'xwiki-events-bridge', 'bootstrap'], function($) {
   height: 300px;
   text-align: center;
   margin: 5em;
+}
+
+.fact-check-video .video-js {
+  background-color: #d1173e !important;
 }
 
 

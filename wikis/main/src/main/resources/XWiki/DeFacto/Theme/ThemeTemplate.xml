@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.Theme.ThemeTemplate" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.Theme.ThemeTemplate" locale="">
   <web>XWiki.DeFacto.Theme</web>
   <name>ThemeTemplate</name>
   <language/>

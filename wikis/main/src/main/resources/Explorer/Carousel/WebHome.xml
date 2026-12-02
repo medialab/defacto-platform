@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="Explorer.Carousel.WebHome" locale="">
+<xwikidoc version="1.6" reference="Explorer.Carousel.WebHome" locale="">
   <web>Explorer.Carousel</web>
   <name>WebHome</name>
   <language/>
@@ -11,11 +11,11 @@
   <author>xwiki:XWiki.Admin</author>
   <contentAuthor>xwiki:XWiki.Admin</contentAuthor>
   <version>1.1</version>
-  <title>Carousel</title>
+  <title>Carrousel</title>
   <comment/>
   <minorEdit>false</minorEdit>
   <syntaxId>xwiki/2.1</syntaxId>
-  <hidden>false</hidden>
+  <hidden>true</hidden>
   <content/>
   <object>
     <name>Explorer.Carousel.WebHome</name>
@@ -32,7 +32,7 @@
       <nameField/>
       <validationScript/>
       <bgcolor>
-        <customDisplay/>
+        <customDisplay>{{include reference="XWiki.ColorPickerDisplayer"/}}</customDisplay>
         <disabled>0</disabled>
         <hint/>
         <name>bgcolor</name>
@@ -46,7 +46,7 @@
         <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
       </bgcolor>
       <color>
-        <customDisplay/>
+        <customDisplay>{{include reference="XWiki.ColorPickerDisplayer"/}}</customDisplay>
         <disabled>0</disabled>
         <hint/>
         <name>color</name>
@@ -81,30 +81,6 @@
       <defaultWeb/>
       <nameField/>
       <validationScript/>
-      <content>
-        <disabled>0</disabled>
-        <name>content</name>
-        <number>4</number>
-        <prettyName>content</prettyName>
-        <rows>5</rows>
-        <size>40</size>
-        <unmodifiable>0</unmodifiable>
-        <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
-      </content>
-      <image>
-        <customDisplay/>
-        <disabled>0</disabled>
-        <hint/>
-        <name>image</name>
-        <number>3</number>
-        <picker>0</picker>
-        <prettyName>image</prettyName>
-        <size>30</size>
-        <unmodifiable>0</unmodifiable>
-        <validationMessage/>
-        <validationRegExp/>
-        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
-      </image>
       <index>
         <customDisplay/>
         <disabled>0</disabled>
@@ -155,10 +131,10 @@
       <image/>
     </property>
     <property>
-      <index>1</index>
+      <index>8</index>
     </property>
     <property>
-      <page>Explorer.Introduction-au-fact-checking-AFP.WebHome</page>
+      <page>Explorer.Fact-checking-a-l-AFP.WebHome</page>
     </property>
   </object>
   <object>
@@ -175,30 +151,6 @@
       <defaultWeb/>
       <nameField/>
       <validationScript/>
-      <content>
-        <disabled>0</disabled>
-        <name>content</name>
-        <number>4</number>
-        <prettyName>content</prettyName>
-        <rows>5</rows>
-        <size>40</size>
-        <unmodifiable>0</unmodifiable>
-        <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
-      </content>
-      <image>
-        <customDisplay/>
-        <disabled>0</disabled>
-        <hint/>
-        <name>image</name>
-        <number>3</number>
-        <picker>0</picker>
-        <prettyName>image</prettyName>
-        <size>30</size>
-        <unmodifiable>0</unmodifiable>
-        <validationMessage/>
-        <validationRegExp/>
-        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
-      </image>
       <index>
         <customDisplay/>
         <disabled>0</disabled>
@@ -243,16 +195,17 @@
       </page>
     </class>
     <property>
-      <content/>
+      <content>
+</content>
     </property>
     <property>
       <image/>
     </property>
     <property>
-      <index>3</index>
+      <index>6</index>
     </property>
     <property>
-      <page>Explorer.Exposition-Fake-news-art-fiction-mensonge.WebHome</page>
+      <page>Explorer.Geolocalisation.WebHome</page>
     </property>
   </object>
   <object>
@@ -269,30 +222,6 @@
       <defaultWeb/>
       <nameField/>
       <validationScript/>
-      <content>
-        <disabled>0</disabled>
-        <name>content</name>
-        <number>4</number>
-        <prettyName>content</prettyName>
-        <rows>5</rows>
-        <size>40</size>
-        <unmodifiable>0</unmodifiable>
-        <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
-      </content>
-      <image>
-        <customDisplay/>
-        <disabled>0</disabled>
-        <hint/>
-        <name>image</name>
-        <number>3</number>
-        <picker>0</picker>
-        <prettyName>image</prettyName>
-        <size>30</size>
-        <unmodifiable>0</unmodifiable>
-        <validationMessage/>
-        <validationRegExp/>
-        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
-      </image>
       <index>
         <customDisplay/>
         <disabled>0</disabled>
@@ -343,10 +272,598 @@
       <image/>
     </property>
     <property>
-      <index>2</index>
+      <index>10</index>
     </property>
     <property>
       <page>Explorer.Mission-Fact-checking.WebHome</page>
+    </property>
+  </object>
+  <object>
+    <name>Explorer.Carousel.WebHome</name>
+    <number>3</number>
+    <className>XWiki.Carousel.SlideClass</className>
+    <guid>4748840c-a07b-4936-8d4a-0efc694e321f</guid>
+    <class>
+      <name>XWiki.Carousel.SlideClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <index>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>index</name>
+        <number>2</number>
+        <numberType>long</numberType>
+        <prettyName>index</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.NumberClass</classType>
+      </index>
+      <page>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>page</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>page</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
+      </page>
+    </class>
+    <property>
+      <content/>
+    </property>
+    <property>
+      <image/>
+    </property>
+    <property>
+      <index>4</index>
+    </property>
+    <property>
+      <page>Explorer.Recherche-d-image-inversee.WebHome</page>
+    </property>
+  </object>
+  <object>
+    <name>Explorer.Carousel.WebHome</name>
+    <number>4</number>
+    <className>XWiki.Carousel.SlideClass</className>
+    <guid>f6fbb819-e61c-4acd-ba71-dc93c83a0bc9</guid>
+    <class>
+      <name>XWiki.Carousel.SlideClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <index>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>index</name>
+        <number>2</number>
+        <numberType>long</numberType>
+        <prettyName>index</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.NumberClass</classType>
+      </index>
+      <page>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>page</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>page</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
+      </page>
+    </class>
+    <property>
+      <content/>
+    </property>
+    <property>
+      <image/>
+    </property>
+    <property>
+      <index>9</index>
+    </property>
+    <property>
+      <page>Explorer.Outils-de-fact-checking.WebHome</page>
+    </property>
+  </object>
+  <object>
+    <name>Explorer.Carousel.WebHome</name>
+    <number>6</number>
+    <className>XWiki.Carousel.SlideClass</className>
+    <guid>eaeb4b85-1af0-42d1-a52a-23fc35ef8327</guid>
+    <class>
+      <name>XWiki.Carousel.SlideClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <index>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>index</name>
+        <number>2</number>
+        <numberType>long</numberType>
+        <prettyName>index</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.NumberClass</classType>
+      </index>
+      <page>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>page</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>page</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
+      </page>
+    </class>
+    <property>
+      <index>7</index>
+    </property>
+    <property>
+      <page>Explorer.Les-infox-de-l-Histoire-saison-3.WebHome</page>
+    </property>
+  </object>
+  <object>
+    <name>Explorer.Carousel.WebHome</name>
+    <number>10</number>
+    <className>XWiki.Carousel.SlideClass</className>
+    <guid>8e60d6b0-e2c0-4500-a0cf-d8684a8e746d</guid>
+    <class>
+      <name>XWiki.Carousel.SlideClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <index>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>index</name>
+        <number>2</number>
+        <numberType>long</numberType>
+        <prettyName>index</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.NumberClass</classType>
+      </index>
+      <page>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>page</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>page</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
+      </page>
+    </class>
+    <property>
+      <index>5</index>
+    </property>
+    <property>
+      <page>Explorer.Recherche-inversee-pour-la-video.WebHome</page>
+    </property>
+  </object>
+  <object>
+    <name>Explorer.Carousel.WebHome</name>
+    <number>11</number>
+    <className>XWiki.Carousel.SlideClass</className>
+    <guid>94762a81-346d-4de8-ac58-25b4e76adb42</guid>
+    <class>
+      <name>XWiki.Carousel.SlideClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <index>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>index</name>
+        <number>2</number>
+        <numberType>long</numberType>
+        <prettyName>index</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.NumberClass</classType>
+      </index>
+      <page>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>page</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>page</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
+      </page>
+    </class>
+    <property>
+      <index>3</index>
+    </property>
+    <property>
+      <page>Explorer.Utiliser-les-metadonnees.WebHome</page>
+    </property>
+  </object>
+  <object>
+    <name>Explorer.Carousel.WebHome</name>
+    <number>12</number>
+    <className>XWiki.Carousel.SlideClass</className>
+    <guid>70ff7630-82f1-441b-8f6e-ecf0a6d2a714</guid>
+    <class>
+      <name>XWiki.Carousel.SlideClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <index>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>index</name>
+        <number>2</number>
+        <numberType>long</numberType>
+        <prettyName>index</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.NumberClass</classType>
+      </index>
+      <page>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>page</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>page</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
+      </page>
+    </class>
+    <property>
+      <index/>
+    </property>
+    <property>
+      <page/>
+    </property>
+  </object>
+  <object>
+    <name>Explorer.Carousel.WebHome</name>
+    <number>13</number>
+    <className>XWiki.Carousel.SlideClass</className>
+    <guid>eced47d9-aa5b-4403-be38-8a8a07ca2666</guid>
+    <class>
+      <name>XWiki.Carousel.SlideClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <index>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>index</name>
+        <number>2</number>
+        <numberType>long</numberType>
+        <prettyName>index</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.NumberClass</classType>
+      </index>
+      <page>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>page</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>page</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
+      </page>
+    </class>
+    <property>
+      <index>1</index>
+    </property>
+    <property>
+      <page>Explorer.Fausses-informations-sur-les-reseaux-sociaux-5-astuces-pour-ne-pas-tomber-dans-le-piege.WebHome</page>
+    </property>
+  </object>
+  <object>
+    <name>Explorer.Carousel.WebHome</name>
+    <number>14</number>
+    <className>XWiki.Carousel.SlideClass</className>
+    <guid>e5f24f2b-22f8-4525-8f81-5723239f2443</guid>
+    <class>
+      <name>XWiki.Carousel.SlideClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <index>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>index</name>
+        <number>2</number>
+        <numberType>long</numberType>
+        <prettyName>index</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.NumberClass</classType>
+      </index>
+      <page>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>page</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>page</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
+      </page>
+    </class>
+    <property>
+      <index>2</index>
+    </property>
+    <property>
+      <page>Explorer.Recherche-avancee.WebHome</page>
+    </property>
+  </object>
+  <object>
+    <name>Explorer.Carousel.WebHome</name>
+    <number>15</number>
+    <className>XWiki.Carousel.SlideClass</className>
+    <guid>77280834-ac59-4a7c-ba27-68096dacb7f6</guid>
+    <class>
+      <name>XWiki.Carousel.SlideClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <index>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>index</name>
+        <number>2</number>
+        <numberType>long</numberType>
+        <prettyName>index</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.NumberClass</classType>
+      </index>
+      <page>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>page</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>page</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
+      </page>
+    </class>
+    <property>
+      <index>0</index>
+    </property>
+    <property>
+      <page>Semio-checks.Le-semio-check-nouvel-outil-contre-la-desinformation.WebHome</page>
     </property>
   </object>
 </xwikidoc>

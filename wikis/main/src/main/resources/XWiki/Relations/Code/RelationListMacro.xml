@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.Relations.Code.RelationListMacro" locale="">
+<xwikidoc version="1.6" reference="XWiki.Relations.Code.RelationListMacro" locale="">
   <web>XWiki.Relations.Code</web>
   <name>RelationListMacro</name>
   <language/>
@@ -57,6 +57,7 @@
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>
@@ -281,6 +282,7 @@
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>
@@ -346,14 +348,22 @@
       <cache>long</cache>
     </property>
     <property>
-      <code>.xwiki-relations-container {
+      <code>/*
+ * Common styles for all displays of the relations list
+ */
+.xwiki-relations-container {
+  /* Common decoration for the add form and the relation items in the list */
+  .xwiki-relations-statement-li, form.xwiki-relations-add-form {
+    border: 1px solid @xwiki-border-color;
+    border-radius: 0.3rem;
+    padding: 0.7rem 1rem;
+  }
+  /* Add relation form decoration */
   form.xwiki-relations-add-form {
     display: block;
-    margin-top: 0.5em;
     background: @panel-bg;
-    padding: 0.7em;
+    /* TODO: some text color should be set here, corresponding to the panel-bg, to ensure contrast. */
     z-index: 3;
-    border: 1px solid @xwiki-border-color;
     max-width: 700px;
     position: relative;
     .xwiki-relations-add-actions {
@@ -364,13 +374,17 @@
       top: 54px !important;
     }
   }
-  .xwiki-relations-statement-li {
-    display: inline-block;
-    border: 1px solid @xwiki-border-color;
-    border-radius: 0.3rem;
-    margin-bottom: 0.5rem;
-    .xwiki-relations-statement-container {
-      padding: 0.7rem 1rem;
+  /* Relations list decoration */
+  .xwiki-relations-list {
+    /* Reset some list standard styles to make it compatible with an inline display */
+    ul {
+      padding-left: 0;
+      margin-bottom: 0;
+    }
+    /* Relation statement list items decoration: display inline and with bottom margin */
+    li.xwiki-relations-statement-li {
+      display: inline-block;
+      margin-bottom: 0.5rem;
       .xwiki-relations-statement-action-remove {
         padding: .3rem;
         color: @text-color;
@@ -434,9 +448,7 @@
     }
   }
 
-}
-
-</code>
+}</code>
     </property>
     <property>
       <contentType>LESS</contentType>
@@ -471,7 +483,7 @@
         <displayFormType>select</displayFormType>
         <displayType/>
         <name>async_cached</name>
-        <number>13</number>
+        <number>15</number>
         <prettyName>Cached</prettyName>
         <unmodifiable>0</unmodifiable>
         <classType>com.xpn.xwiki.objects.classes.BooleanClass</classType>
@@ -484,14 +496,14 @@
         <largeStorage>0</largeStorage>
         <multiSelect>1</multiSelect>
         <name>async_context</name>
-        <number>14</number>
+        <number>16</number>
         <prettyName>Context elements</prettyName>
         <relationalStorage>0</relationalStorage>
         <separator>, </separator>
         <separators>|, </separators>
         <size>5</size>
         <unmodifiable>0</unmodifiable>
-        <values>action=Action|doc.reference=Document|icon.theme=Thème des icônes|locale=Langue|rendering.defaultsyntax=Default syntax|rendering.restricted=Restricted|rendering.targetsyntax=Target syntax|request.base=URL de base pour la requête|request.parameters=Paramètres de la requête|request.url=URL de la requête|request.wiki=Wiki de la requête|user=Utilisateur|wiki=Wiki</values>
+        <values>action=Action|doc.reference=Document|doc.revision|icon.theme=Thème des icônes|locale=Langue|rendering.defaultsyntax=Syntaxe par défaut|rendering.restricted=Restreint|rendering.targetsyntax=Syntaxe cible|request.base=URL de base pour la requête|request.cookies|request.headers|request.parameters=Paramètres de la requête|request.remoteAddr|request.session|request.url=URL de la requête|request.wiki=Wiki de la requête|sheet|user=Utilisateur|wiki=Wiki</values>
         <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
       </async_context>
       <async_enabled>
@@ -500,7 +512,7 @@
         <displayFormType>select</displayFormType>
         <displayType/>
         <name>async_enabled</name>
-        <number>12</number>
+        <number>14</number>
         <prettyName>Asynchronous rendering</prettyName>
         <unmodifiable>0</unmodifiable>
         <classType>com.xpn.xwiki.objects.classes.BooleanClass</classType>
@@ -511,6 +523,7 @@
         <name>code</name>
         <number>10</number>
         <prettyName>Macro code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>40</size>
         <unmodifiable>0</unmodifiable>
@@ -523,6 +536,7 @@
         <name>contentDescription</name>
         <number>9</number>
         <prettyName>Content description (Not applicable for "No content" type)</prettyName>
+        <restricted>0</restricted>
         <rows>5</rows>
         <size>40</size>
         <unmodifiable>0</unmodifiable>
@@ -548,6 +562,16 @@
         <values>Unknown|Wiki</values>
         <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
       </contentJavaType>
+      <contentOrder>
+        <disabled>0</disabled>
+        <name>contentOrder</name>
+        <number>13</number>
+        <numberType>integer</numberType>
+        <prettyName>Content order property</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.NumberClass</classType>
+      </contentOrder>
       <contentType>
         <cache>0</cache>
         <disabled>0</disabled>
@@ -566,6 +590,24 @@
         <values>Optional|Mandatory|No content</values>
         <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
       </contentType>
+      <defaultCategories>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText>forbidden</freeText>
+        <largeStorage>0</largeStorage>
+        <multiSelect>1</multiSelect>
+        <name>defaultCategories</name>
+        <number>4</number>
+        <prettyName>Default categories</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <separators>|, </separators>
+        <size>1</size>
+        <unmodifiable>0</unmodifiable>
+        <values/>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </defaultCategories>
       <defaultCategory>
         <disabled>0</disabled>
         <name>defaultCategory</name>
@@ -582,11 +624,23 @@
         <name>description</name>
         <number>3</number>
         <prettyName>Macro description</prettyName>
+        <restricted>0</restricted>
         <rows>5</rows>
         <size>40</size>
         <unmodifiable>0</unmodifiable>
         <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
       </description>
+      <executionIsolated>
+        <defaultValue>0</defaultValue>
+        <disabled>0</disabled>
+        <displayFormType>select</displayFormType>
+        <displayType>yesno</displayType>
+        <name>executionIsolated</name>
+        <number>12</number>
+        <prettyName>Isolated Execution</prettyName>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.BooleanClass</classType>
+      </executionIsolated>
       <id>
         <disabled>0</disabled>
         <name>id</name>
@@ -666,7 +720,7 @@
     &lt;div class="xwiki-relations-list"&gt;&lt;/div&gt;
      #if ($services.security.authorization.hasAccess('edit', $doc.documentReference))
       &lt;div class="xwiki-relations-add-section"&gt;
-        &lt;a class="btn btn-primary xwiki-relations-add-action" title="Add relation from this page to another one" data-subject="$doc.documentReference" href="#"&gt;
+        &lt;a class="btn btn-primary xwiki-relations-add-action" title="$services.localization.render('relations.add.hint')" data-subject="$doc.documentReference" href="#"&gt;
           $services.localization.render('relations.add.label')
         &lt;/a&gt;
         &lt;div class="xwiki-relations-add-form-container"&gt;&lt;/div&gt;
@@ -685,13 +739,22 @@
       <contentJavaType/>
     </property>
     <property>
+      <contentOrder/>
+    </property>
+    <property>
       <contentType>No content</contentType>
+    </property>
+    <property>
+      <defaultCategories/>
     </property>
     <property>
       <defaultCategory>Development</defaultCategory>
     </property>
     <property>
       <description/>
+    </property>
+    <property>
+      <executionIsolated/>
     </property>
     <property>
       <id>relations</id>

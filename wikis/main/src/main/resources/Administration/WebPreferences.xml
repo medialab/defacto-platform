@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="Administration.WebPreferences" locale="">
+<xwikidoc version="1.6" reference="Administration.WebPreferences" locale="">
   <web>Administration</web>
   <name>WebPreferences</name>
   <language/>
@@ -21,7 +21,7 @@
     <name>Administration.WebPreferences</name>
     <number>0</number>
     <className>XWiki.XWikiGlobalRights</className>
-    <guid>d722ae8f-2c8c-4067-93bc-1f6133acdff5</guid>
+    <guid>9efb17a7-3d8b-4517-bb40-a3c11bc4f31d</guid>
     <class>
       <name>XWiki.XWikiGlobalRights</name>
       <customClass/>
@@ -104,7 +104,7 @@
     <name>Administration.WebPreferences</name>
     <number>1</number>
     <className>XWiki.XWikiGlobalRights</className>
-    <guid>9ee31861-5d55-4774-89c6-eec028a215e9</guid>
+    <guid>120afc1f-ceb6-4bd4-9537-fdbcca0eff9b</guid>
     <class>
       <name>XWiki.XWikiGlobalRights</name>
       <customClass/>
@@ -187,7 +187,7 @@
     <name>Administration.WebPreferences</name>
     <number>0</number>
     <className>XWiki.XWikiPreferences</className>
-    <guid>3dfba732-216d-41fb-9ea0-43e01365372f</guid>
+    <guid>b6657f71-b5ae-4f41-bd70-02e8c9874843</guid>
     <class>
       <name>XWiki.XWikiPreferences</name>
       <customClass/>
@@ -351,6 +351,7 @@
         <number>26</number>
         <picker>0</picker>
         <prettyName>Confirmation eMail Content</prettyName>
+        <restricted>0</restricted>
         <rows>10</rows>
         <size>72</size>
         <tooltip/>
@@ -575,6 +576,7 @@
         <number>27</number>
         <picker>0</picker>
         <prettyName>Invitation eMail Content</prettyName>
+        <restricted>0</restricted>
         <rows>10</rows>
         <size>72</size>
         <tooltip/>
@@ -592,6 +594,7 @@
         <number>24</number>
         <picker>0</picker>
         <prettyName>Additional JavaMail properties</prettyName>
+        <restricted>0</restricted>
         <rows>6</rows>
         <size>60</size>
         <unmodifiable>0</unmodifiable>
@@ -698,6 +701,7 @@
         <number>60</number>
         <picker>0</picker>
         <prettyName>Ldap user fields mapping</prettyName>
+        <restricted>0</restricted>
         <rows>1</rows>
         <size>60</size>
         <unmodifiable>0</unmodifiable>
@@ -714,6 +718,7 @@
         <number>65</number>
         <picker>0</picker>
         <prettyName>Ldap groups mapping</prettyName>
+        <restricted>0</restricted>
         <rows>5</rows>
         <size>60</size>
         <unmodifiable>0</unmodifiable>
@@ -919,6 +924,7 @@
         <number>16</number>
         <picker>0</picker>
         <prettyName>HTTP Meta Info</prettyName>
+        <restricted>0</restricted>
         <rows>8</rows>
         <size>60</size>
         <tooltip/>
@@ -1231,17 +1237,14 @@
         <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
       </smtp_server>
       <smtp_server_password>
-        <customDisplay/>
         <disabled>0</disabled>
         <name>smtp_server_password</name>
         <number>23</number>
-        <picker>0</picker>
         <prettyName>Server password (optional)</prettyName>
         <size>30</size>
+        <storageType>Clear</storageType>
         <unmodifiable>0</unmodifiable>
-        <validationMessage/>
-        <validationRegExp/>
-        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+        <classType>com.xpn.xwiki.objects.classes.PasswordClass</classType>
       </smtp_server_password>
       <smtp_server_username>
         <customDisplay/>
@@ -1359,6 +1362,7 @@
         <number>25</number>
         <picker>0</picker>
         <prettyName>Validation eMail Content</prettyName>
+        <restricted>0</restricted>
         <rows>10</rows>
         <size>72</size>
         <tooltip/>

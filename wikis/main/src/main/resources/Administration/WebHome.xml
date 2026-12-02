@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="Administration.WebHome" locale="">
+<xwikidoc version="1.6" reference="Administration.WebHome" locale="">
   <web>Administration</web>
   <name>WebHome</name>
   <language/>
@@ -11,7 +11,7 @@
   <author>xwiki:XWiki.Admin</author>
   <contentAuthor>xwiki:XWiki.Admin</contentAuthor>
   <version>1.1</version>
-  <title>Administration</title>
+  <title>Back office</title>
   <comment/>
   <minorEdit>false</minorEdit>
   <syntaxId>xwiki/2.1</syntaxId>
@@ -35,12 +35,27 @@
           &lt;/a&gt;
         &lt;/li&gt;
         &lt;li role="presentation"&gt;
-          &lt;a href="#factchecks" aria-controls="medias" role="tab" data-toggle="tab"&gt;
+          &lt;a href="#factchecks" aria-controls="factchecks" role="tab" data-toggle="tab"&gt;
             $services.localization.render('defacto.une.admin.tabs.factChecks')
           &lt;/a&gt;
         &lt;/li&gt;
         &lt;li role="presentation"&gt;
-          &lt;a href="#aide" aria-controls="medias" role="tab" data-toggle="tab"&gt;
+          &lt;a href="#semiochecks" aria-controls="semiochecks" role="tab" data-toggle="tab"&gt;
+            Sémio-checks
+          &lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li role="presentation"&gt;
+          &lt;a href="#articles" aria-controls="articles" role="tab" data-toggle="tab"&gt;
+            Articles
+          &lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li role="presentation"&gt;
+          &lt;a href="#republications" aria-controls="republications" role="tab" data-toggle="tab"&gt;
+            Republications
+          &lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li role="presentation"&gt;
+          &lt;a href="#aide" aria-controls="aide" role="tab" data-toggle="tab"&gt;
             $services.localization.render('defacto.une.admin.tabs.help')
           &lt;/a&gt;
         &lt;/li&gt;
@@ -51,10 +66,24 @@
       (% role="tabpanel" class="tab-pane active xform" id="une" %)(((
         #set ($uneConfigPage = $xwiki.getDocument('XWiki.DeFacto.Une.UneConfig'))
 
-        == $uneConfigPage.displayPrettyName('factCheckPick', false, false) ==
+        == Articles du jour ==
 
-        $uneConfigPage.display('factCheckPick', 'edit')
+        (% class="article-picks" %)(((
+          * $uneConfigPage.display('articlePick1', 'edit')
+          * $uneConfigPage.display('articlePick2', 'edit')
+          * $uneConfigPage.display('articlePick3', 'edit')
+          * $uneConfigPage.display('articlePick4', 'edit')
+        )))
+#*
+        == Instagrams ==
 
+        (% class="instagram-picks" %)(((
+          * $uneConfigPage.display('instagramImage1', 'edit')
+          * $uneConfigPage.display('instagramImage2', 'edit')
+          * $uneConfigPage.display('instagramImage3', 'edit')
+          * $uneConfigPage.display('instagramImage4', 'edit')
+        )))
+*#
         == $uneConfigPage.displayPrettyName('factCheckPickHeading', false, false) ==
 
         $uneConfigPage.display('factCheckPickHeading', 'edit')
@@ -70,10 +99,26 @@
         {{display reference="Medias.WebHome"/}}
       )))
       (% role="tabpanel" class="tab-pane" id="factchecks" %)(((
-        {{include reference="XWiki.DeFacto.FactCheck.WebHome"/}}
+        [[Exporter&gt;&gt;doc:Administration.Exporter||class="btn btn-primary" style="margin-top: 1em;"]]
+
+        {{searchGrid class="XWiki.DeFacto.FactCheck.FactCheckClass" showHidden="true"
+        sort="date:desc" facets="hidden,media,XWiki.TagClass.tags" columns="title,media,date,pdate,hidden" limit="10"/}}
       )))
+      (% role="tabpanel" class="tab-pane" id="semiochecks" %)(((
+        {{searchGrid class="XWiki.Article.ArticleClass" showHidden="false" sort="publicationDate:desc" facets="XWiki.TagClass.tags" columns="title,date,hidden" limit="12" filter="f_space_facet=0/Semio-checks."/}}
+      )))
+      (% role="tabpanel" class="tab-pane" id="articles" %)(((
+        {{searchGrid class="XWiki.Article.ArticleClass" showHidden="true"
+        sort="date:desc" facets="hidden,XWiki.TagClass.tags" columns="title,date,hidden" limit="10"/}}
+      )))
+      (% role="tabpanel" class="tab-pane" id="republications" %)(((
+        {{include reference="XWiki.DeFacto.FactCheck.Republication.Log"/}}
+      )))
+
       (% role="tabpanel" class="tab-pane" id="aide" %)(((
-        {{include reference="Administration.Aide.WebHome"/}}
+      
+      
+        {{display reference="Administration.Aide.WebHome"/}}
       )))
 
     )))
@@ -119,6 +164,7 @@
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>
@@ -171,9 +217,19 @@
     const uneConfigPage = new XWiki.Document('UneConfig', 'XWiki.DeFacto.Une');
     let restUrl = uneConfigPage.getRestURL();
     restUrl += '/objects/XWiki.DeFacto.Une.UneConfigClass/0?media=json';
-    const selectedPageElement = $('select[name="XWiki.DeFacto.Une.UneConfigClass_0_factCheckPick"] option:selected');
+    let selectedPageElement = $('select[name="XWiki.DeFacto.Une.UneConfigClass_0_factCheckPick"] option:selected');
     const factCheckPick = $(selectedPageElement).attr('value');
+    selectedPageElement = $('select[name="XWiki.DeFacto.Une.UneConfigClass_0_articlePick1"] option:selected');
+    const articlePick1 = $(selectedPageElement).attr('value');
+    selectedPageElement = $('select[name="XWiki.DeFacto.Une.UneConfigClass_0_articlePick2"] option:selected');
+    const articlePick2 = $(selectedPageElement).attr('value');
+    selectedPageElement = $('select[name="XWiki.DeFacto.Une.UneConfigClass_0_articlePick3"] option:selected');
+    const articlePick3 = $(selectedPageElement).attr('value');
+    selectedPageElement = $('select[name="XWiki.DeFacto.Une.UneConfigClass_0_articlePick4"] option:selected');
+    const articlePick4 = $(selectedPageElement).attr('value');
+    
     const selectedTagsElements = $('select[name="XWiki.DeFacto.Une.UneConfigClass_0_tags"] option:selected');
+
     let selectedTags = [];
     selectedTagsElements.each(function(index, item) {
       selectedTags.push($(item).attr('value'));
@@ -181,10 +237,23 @@
 
     const factCheckPickHeading = $('input[name="XWiki.DeFacto.Une.UneConfigClass_0_factCheckPickHeading"]').val();
 
+    const instagram1 = $('input[name="XWiki.DeFacto.Une.UneConfigClass_0_instagram1"]').val();
+    const instagram2 = $('input[name="XWiki.DeFacto.Une.UneConfigClass_0_instagram2"]').val();
+    const instagram3 = $('input[name="XWiki.DeFacto.Une.UneConfigClass_0_instagram3"]').val();
+
+    const formData = new FormData();
+
     const params = {
       'property#tags': selectedTags.join('|'),
       'property#factCheckPick': factCheckPick,
-      'property#factCheckPickHeading': factCheckPickHeading
+      'property#factCheckPickHeading': factCheckPickHeading,
+      'property#articlePick1': articlePick1,
+      'property#articlePick2': articlePick2,
+      'property#articlePick3': articlePick3,
+      'property#articlePick4': articlePick4,
+      'property#instagram1': instagram1,
+      'property#instagram2': instagram2,
+      'property#instagram3': instagram3
     };
     const notification = new XWiki.widgets.Notification('Enregistrement en cours...', 'inprogress');
     $.ajax({
@@ -251,6 +320,7 @@
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>
@@ -322,6 +392,19 @@
 
 #tmCreate {
   display: none;
+}
+
+.article-picks, .instagram-picks {
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.instagram-picks {
+  input {
+    margin-bottom: 0.5em;
+  }
 }</code>
     </property>
     <property>

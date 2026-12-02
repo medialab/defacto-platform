@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.Carousel.CarouselMacro" locale="">
+<xwikidoc version="1.6" reference="XWiki.Carousel.CarouselMacro" locale="">
   <web>XWiki.Carousel</web>
   <name>CarouselMacro</name>
   <language/>
@@ -57,6 +57,7 @@
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>
@@ -127,6 +128,7 @@
   background: #fcfcfc;
   overflow: hidden; /** Prevent slide text to outgrow the carousel container in case of small screen width and when truncating the text is not enough. */
   .xwiki-carousel-slide-title {
+    font-size: 18px;
     margin-top: 0;
     a {
       font-weight: bold;
@@ -143,12 +145,21 @@
   .xwiki-carousel-slide-body {
     display: flex;
     flex-direction: column;
+
     .xwiki-carousel-slide-image {
       text-align: center;
       margin-bottom: 1em;
       img {
         max-width: 100%;
-        max-height: 250px;
+        max-height: 100px;
+      }
+    }
+
+    .xwiki-carousel-slide-text {
+      padding-left: 1em;
+      flex: 1;
+      p {
+        display: none;
       }
     }
   }
@@ -175,7 +186,7 @@
         margin-bottom: 1em;
         img {
           max-width: 100%;
-          max-height: 250px;
+          max-height: 200px;
         }
       }
     }
@@ -190,21 +201,34 @@
 
 @media (min-width: @screen-md-min) {
   .xwiki-carousel {
+    .xwiki-carousel-slide-title {
+      font-size: 22px;
+    }
     /** height: 350px; */
     .xwiki-carousel-slide-body {
       flex-direction: row;
+
       .xwiki-carousel-slide-image {
         margin-right: 1em;
         img {
-          height: 250px;
-          width: 400px;
+          height: 150px;
+          width: 300px;
+          max-height: 150px;
           object-fit: contain;
           max-width: inherit;
         }
       }
+
+      .xwiki-carousel-slide-text {
+        padding-left: 0;
+
+        p {
+          display: block;
+        }
+      }
     }
     .item {
-      padding: 2em 3.5em;
+      padding: 1.5em 2.5em;
     }
     .carousel-action-prev {
       left: 30px;
@@ -248,7 +272,7 @@
         <displayFormType>select</displayFormType>
         <displayType/>
         <name>async_cached</name>
-        <number>13</number>
+        <number>15</number>
         <prettyName>Cached</prettyName>
         <unmodifiable>0</unmodifiable>
         <classType>com.xpn.xwiki.objects.classes.BooleanClass</classType>
@@ -261,14 +285,14 @@
         <largeStorage>0</largeStorage>
         <multiSelect>1</multiSelect>
         <name>async_context</name>
-        <number>14</number>
+        <number>16</number>
         <prettyName>Context elements</prettyName>
         <relationalStorage>0</relationalStorage>
         <separator>, </separator>
         <separators>|, </separators>
         <size>5</size>
         <unmodifiable>0</unmodifiable>
-        <values>action=Action|doc.reference=Document|icon.theme=Thème des icônes|locale=Langue|rendering.defaultsyntax=Default syntax|rendering.restricted=Restricted|rendering.targetsyntax=Target syntax|request.base=URL de base pour la requête|request.parameters=Paramètres de la requête|request.url=URL de la requête|request.wiki=Wiki de la requête|user=Utilisateur|wiki=Wiki</values>
+        <values>action=Action|doc.reference=Document|doc.revision|icon.theme=Thème des icônes|locale=Langue|rendering.defaultsyntax=Syntaxe par défaut|rendering.restricted=Restreint|rendering.targetsyntax=Syntaxe cible|request.base=URL de base pour la requête|request.cookies|request.headers|request.parameters=Paramètres de la requête|request.remoteAddr|request.session|request.url=URL de la requête|request.wiki=Wiki de la requête|sheet|user=Utilisateur|wiki=Wiki</values>
         <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
       </async_context>
       <async_enabled>
@@ -277,7 +301,7 @@
         <displayFormType>select</displayFormType>
         <displayType/>
         <name>async_enabled</name>
-        <number>12</number>
+        <number>14</number>
         <prettyName>Asynchronous rendering</prettyName>
         <unmodifiable>0</unmodifiable>
         <classType>com.xpn.xwiki.objects.classes.BooleanClass</classType>
@@ -288,6 +312,7 @@
         <name>code</name>
         <number>10</number>
         <prettyName>Macro code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>40</size>
         <unmodifiable>0</unmodifiable>
@@ -300,6 +325,7 @@
         <name>contentDescription</name>
         <number>9</number>
         <prettyName>Content description (Not applicable for "No content" type)</prettyName>
+        <restricted>0</restricted>
         <rows>5</rows>
         <size>40</size>
         <unmodifiable>0</unmodifiable>
@@ -325,6 +351,16 @@
         <values>Unknown|Wiki</values>
         <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
       </contentJavaType>
+      <contentOrder>
+        <disabled>0</disabled>
+        <name>contentOrder</name>
+        <number>13</number>
+        <numberType>integer</numberType>
+        <prettyName>Content order property</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.NumberClass</classType>
+      </contentOrder>
       <contentType>
         <cache>0</cache>
         <disabled>0</disabled>
@@ -343,6 +379,24 @@
         <values>Optional|Mandatory|No content</values>
         <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
       </contentType>
+      <defaultCategories>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText>forbidden</freeText>
+        <largeStorage>0</largeStorage>
+        <multiSelect>1</multiSelect>
+        <name>defaultCategories</name>
+        <number>4</number>
+        <prettyName>Default categories</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <separators>|, </separators>
+        <size>1</size>
+        <unmodifiable>0</unmodifiable>
+        <values/>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </defaultCategories>
       <defaultCategory>
         <disabled>0</disabled>
         <name>defaultCategory</name>
@@ -359,11 +413,23 @@
         <name>description</name>
         <number>3</number>
         <prettyName>Macro description</prettyName>
+        <restricted>0</restricted>
         <rows>5</rows>
         <size>40</size>
         <unmodifiable>0</unmodifiable>
         <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
       </description>
+      <executionIsolated>
+        <defaultValue>0</defaultValue>
+        <disabled>0</disabled>
+        <displayFormType>select</displayFormType>
+        <displayType>yesno</displayType>
+        <name>executionIsolated</name>
+        <number>12</number>
+        <prettyName>Isolated Execution</prettyName>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.BooleanClass</classType>
+      </executionIsolated>
       <id>
         <disabled>0</disabled>
         <name>id</name>
@@ -479,29 +545,30 @@
       #if ("$!slideName" != '' &amp;&amp; $xwiki.exists($slideReference) &amp;&amp; $services.security.authorization.hasAccess('view', $slideReference))
         &lt;div class="xwiki-carousel-slide item#if ($counter == 0) active#end"&gt;
           #set ($slidePage = $xwiki.getDocument($slideReference))
-          #set ($coverImageObject = $slidePage.getFirstObject('coverImage'))
-          #set ($coverImage = $coverImageObject.getValue('coverImage'))
-          #set ($abstract = $coverImageObject.getValue('abstract'))
-          #if ("$!abstract" == '')
-            #set ($abstract = $slidePage.content.trim())
-          #end
+          #set ($imageObj = $slidePage.getObject('XWiki.Image.ImageClass'))
+          #set ($coverImage = $imageObj.getValue('reference'))
+          #set ($abstract = $slidePage.getObject('XWiki.Abstract.AbstractClass'))
           &lt;div class="xwiki-carousel-slide-body"&gt;
             #if ("$!coverImage" != '')
               #set ($coverImageReference = $services.model.resolveAttachment($coverImage))
               &lt;div class="xwiki-carousel-slide-image"&gt;
-                &lt;a href="$xwiki.getURL($slideName)"&gt;
+                &lt;a href="$xwiki.getURL($slideName)" class="$escapetool.xml($slideName)"&gt;
                   &lt;img src="$slidePage.getAttachmentURL($coverImageReference.name)"/&gt;
                 &lt;/a&gt;
               &lt;/div&gt;
             #end
             &lt;div class="xwiki-carousel-slide-text"&gt;
               &lt;h2 class="xwiki-carousel-slide-title"&gt;&lt;a href="$xwiki.getURL("$slideName")"&gt;$slidePage.displayTitle&lt;/a&gt;&lt;/h2&gt;
-              #set ($abstractLength = $abstract.length())
-              #set ($max = $mathtool.min($maxTextLength, $abstractLength))
-              #set ($abstract = $stringtool.abbreviate($abstract, $max))
-              #set ($body = "$abstract [[[+]&gt;&gt;$slideName]]")
-              #set ($xdom = $services.rendering.parse($body, 'xwiki/2.1'))
-              $services.rendering.render($xdom, 'xhtml/1.0')
+                #set ($abstractObject = $slidePage.getObject('XWiki.Abstract.AbstractClass'))
+                #set ($factCheck = $page.getObject('XWiki.DeFacto.FactCheck.FactCheckClass'))
+                #if ($abstractObject != $NULL)
+                  #set ($abstract = $abstractObject.getValue('content'))
+                #elseif ($factCheck != $NULL)
+                  #set ($abstract = $factCheck.getValue('chapeau'))
+                #end
+                #set ($body = "$abstract [[[+]&gt;&gt;$slideName]]")
+                #set ($xdom = $services.rendering.parse($body, 'xwiki/2.1'))
+                $services.rendering.render($xdom, 'xhtml/1.0')
             &lt;/div&gt;
           &lt;/div&gt;
         &lt;/div&gt;
@@ -533,13 +600,22 @@
       <contentJavaType/>
     </property>
     <property>
+      <contentOrder/>
+    </property>
+    <property>
       <contentType>No content</contentType>
+    </property>
+    <property>
+      <defaultCategories/>
     </property>
     <property>
       <defaultCategory/>
     </property>
     <property>
       <description/>
+    </property>
+    <property>
+      <executionIsolated/>
     </property>
     <property>
       <id>carousel</id>

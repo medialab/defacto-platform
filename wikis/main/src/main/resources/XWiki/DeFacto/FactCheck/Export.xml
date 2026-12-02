@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.FactCheck.Export" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.FactCheck.Export" locale="">
   <web>XWiki.DeFacto.FactCheck</web>
   <name>Export</name>
   <language/>
@@ -33,10 +33,11 @@ else
 if (key != null &amp;&amp; rkey == key) {
   def singleFC = "and doc.fullName = 'Medias.Factuel.Fact-checks.Autisme-fibromyalgie-depression-non-la-hausse-de-ces-maladies-n-est-pas-liee-a-la-vaccination.WebHome'";
   singleFC = "";
-  def hql = "select doc.fullName, doc.title from XWikiDocument as doc, BaseObject as obj, DateProperty as pdate where obj.name = doc.fullName and obj.className = :class and pdate.id.id = obj.id and pdate.name = 'pdate' and doc.hidden = false $singleFC order by pdate.value desc"
+  def hql = "select doc.fullName, doc.title from XWikiDocument as doc, BaseObject as obj, DateProperty as pdate where obj.name = doc.fullName and obj.className = :class and pdate.id.id = obj.id and pdate.name = 'pdate' and doc.hidden = false $singleFC and doc.fullName not like :like order by pdate.value desc"
   def query = services.query.hql(hql)
   query.bindValue('class', 'XWiki.DeFacto.FactCheck.FactCheckClass')
-  //query.setLimit(50)
+  query.bindValue('like', 'Medias.FTVI.%')
+  //query.setLimit(10)
   def entries = query.execute()
   def data = []
   //def formatter = xwiki.jodatime.getDateTimeFormatterForPattern("yyyy-MM-dd'T'HH:mm:ss.SSZZ")
@@ -277,11 +278,13 @@ if (key != null &amp;&amp; rkey == key) {
         <cache>0</cache>
         <disabled>0</disabled>
         <displayType>select</displayType>
+        <freeText>forbidden</freeText>
+        <largeStorage>0</largeStorage>
         <multiSelect>0</multiSelect>
         <name>level</name>
         <number>1</number>
         <picker>0</picker>
-        <prettyName>level</prettyName>
+        <prettyName>Level</prettyName>
         <relationalStorage>0</relationalStorage>
         <separator> </separator>
         <separators> ,|</separators>
@@ -290,7 +293,7 @@ if (key != null &amp;&amp; rkey == key) {
         <unmodifiable>0</unmodifiable>
         <validationMessage/>
         <validationRegExp/>
-        <values>edit|programming</values>
+        <values>edit|script|wiki_admin|programming</values>
         <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
       </level>
     </class>

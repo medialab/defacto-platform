@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="Comprendre.Carousel.WebHome" locale="">
+<xwikidoc version="1.6" reference="Comprendre.Carousel.WebHome" locale="">
   <web>Comprendre.Carousel</web>
   <name>WebHome</name>
   <language/>
@@ -11,11 +11,11 @@
   <author>xwiki:XWiki.Admin</author>
   <contentAuthor>xwiki:XWiki.Admin</contentAuthor>
   <version>1.1</version>
-  <title>Carousel</title>
+  <title>Carrousel</title>
   <comment/>
   <minorEdit>false</minorEdit>
   <syntaxId>xwiki/2.1</syntaxId>
-  <hidden>false</hidden>
+  <hidden>true</hidden>
   <content/>
   <object>
     <name>Comprendre.Carousel.WebHome</name>
@@ -32,7 +32,7 @@
       <nameField/>
       <validationScript/>
       <bgcolor>
-        <customDisplay/>
+        <customDisplay>{{include reference="XWiki.ColorPickerDisplayer"/}}</customDisplay>
         <disabled>0</disabled>
         <hint/>
         <name>bgcolor</name>
@@ -46,7 +46,7 @@
         <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
       </bgcolor>
       <color>
-        <customDisplay/>
+        <customDisplay>{{include reference="XWiki.ColorPickerDisplayer"/}}</customDisplay>
         <disabled>0</disabled>
         <hint/>
         <name>color</name>
@@ -69,9 +69,9 @@
   </object>
   <object>
     <name>Comprendre.Carousel.WebHome</name>
-    <number>0</number>
+    <number>43</number>
     <className>XWiki.Carousel.SlideClass</className>
-    <guid>fe386108-c8a2-4eac-85f0-dd4e17e56289</guid>
+    <guid>26e8a763-f712-4faa-8d0a-bd021d1c755d</guid>
     <class>
       <name>XWiki.Carousel.SlideClass</name>
       <customClass/>
@@ -81,30 +81,6 @@
       <defaultWeb/>
       <nameField/>
       <validationScript/>
-      <content>
-        <disabled>0</disabled>
-        <name>content</name>
-        <number>4</number>
-        <prettyName>content</prettyName>
-        <rows>5</rows>
-        <size>40</size>
-        <unmodifiable>0</unmodifiable>
-        <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
-      </content>
-      <image>
-        <customDisplay/>
-        <disabled>0</disabled>
-        <hint/>
-        <name>image</name>
-        <number>3</number>
-        <picker>0</picker>
-        <prettyName>image</prettyName>
-        <size>30</size>
-        <unmodifiable>0</unmodifiable>
-        <validationMessage/>
-        <validationRegExp/>
-        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
-      </image>
       <index>
         <customDisplay/>
         <disabled>0</disabled>
@@ -149,23 +125,17 @@
       </page>
     </class>
     <property>
-      <content>The prevalence of algorithmic recommendations has raised public concern about undesired societal effects. A central threat is the risk of polarization, which is difficult to conceptualize and to measure, making it difficult to assess the role of Recommender Systems in this phenomenon. These difficulties have yielded two types of analyses: 1) purely topological approaches that study how recommenders isolate or connect types of nodes in a graph, and 2) spatial opinion approaches that study how recommenders change the distribution of users on a given opinion scale.</content>
+      <index>4</index>
     </property>
     <property>
-      <image/>
-    </property>
-    <property>
-      <index>1</index>
-    </property>
-    <property>
-      <page>Comprendre.Auditing-the-Effect-of-Social-Network-Recommendations-on-Polarization-in-Geometrical-Ideological-Spaces.WebHome</page>
+      <page>Comprendre.Reguler-la-desinformation-a-l-ere-de-l-IA-Etude-comparative-des-Etats-membres-de-l-OCDE.WebHome</page>
     </property>
   </object>
   <object>
     <name>Comprendre.Carousel.WebHome</name>
-    <number>1</number>
+    <number>48</number>
     <className>XWiki.Carousel.SlideClass</className>
-    <guid>63407ae8-956a-4263-9ab3-634a3c5e66f5</guid>
+    <guid>3f881216-6423-4ce1-b607-7afdd1e2dce9</guid>
     <class>
       <name>XWiki.Carousel.SlideClass</name>
       <customClass/>
@@ -175,30 +145,6 @@
       <defaultWeb/>
       <nameField/>
       <validationScript/>
-      <content>
-        <disabled>0</disabled>
-        <name>content</name>
-        <number>4</number>
-        <prettyName>content</prettyName>
-        <rows>5</rows>
-        <size>40</size>
-        <unmodifiable>0</unmodifiable>
-        <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
-      </content>
-      <image>
-        <customDisplay/>
-        <disabled>0</disabled>
-        <hint/>
-        <name>image</name>
-        <number>3</number>
-        <picker>0</picker>
-        <prettyName>image</prettyName>
-        <size>30</size>
-        <unmodifiable>0</unmodifiable>
-        <validationMessage/>
-        <validationRegExp/>
-        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
-      </image>
       <index>
         <customDisplay/>
         <disabled>0</disabled>
@@ -243,16 +189,202 @@
       </page>
     </class>
     <property>
-      <content>Le refus de se positionner sur l’axe droite-gauche caractérise le mouvement des Gilets jaunes renvoyant sans cesse dos à dos les formations politiques plutôt que de prendre parti pour l’une d’entre elles. Pourtant les Gilets jaunes, lorsqu’ils font leur apparition en France, s’expriment dans un espace public déjà nourri de tensions et de structures idéologiques préexistantes. À ce titre, leur action est nécessairement située, elle s’inscrit dans cet espace et en hérite certaines propriétés. Il est dès lors légitime de s’intéresser à la place qu’occupe le mouvement, notamment dans sa déclinaison numérique sur Facebook. Comment les pratiques de citation en ligne trahissent-elles non pas la couleur politique du mouvement, mais l’espace politique dont ils se nourrissent et qu’ils alimentent ? Cet article répond à cette question en introduisant un cadre méthodologique original qui permet d’étendre un plongement idéologique d’utilisateurs sur Twitter vers des posts publiés sur Facebook. </content>
+      <index>3</index>
     </property>
     <property>
-      <image/>
+      <page>Comprendre.Rapport-sur-le-Suivi-de-la-mise-en-uvre-du-Code-de-conduite-sur-la-desinformation-en-France.WebHome</page>
     </property>
+  </object>
+  <object>
+    <name>Comprendre.Carousel.WebHome</name>
+    <number>49</number>
+    <className>XWiki.Carousel.SlideClass</className>
+    <guid>dd2844b4-45ea-45cc-80a6-fcf9d70f4b02</guid>
+    <class>
+      <name>XWiki.Carousel.SlideClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <index>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>index</name>
+        <number>2</number>
+        <numberType>long</numberType>
+        <prettyName>index</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.NumberClass</classType>
+      </index>
+      <page>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>page</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>page</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
+      </page>
+    </class>
     <property>
       <index>2</index>
     </property>
     <property>
-      <page>Comprendre.De-quelle-s-couleur-s-sont-les-Gilets-jaunes-Plonger-des-posts-Facebook-dans-un-espace-ideologique-latent.WebHome</page>
+      <page>Comprendre.Etudes-d-impact-EMI-synthese-globale.WebHome</page>
+    </property>
+  </object>
+  <object>
+    <name>Comprendre.Carousel.WebHome</name>
+    <number>50</number>
+    <className>XWiki.Carousel.SlideClass</className>
+    <guid>748da1d2-58d5-4946-8524-b3cd1dfcf49d</guid>
+    <class>
+      <name>XWiki.Carousel.SlideClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <index>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>index</name>
+        <number>2</number>
+        <numberType>long</numberType>
+        <prettyName>index</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.NumberClass</classType>
+      </index>
+      <page>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>page</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>page</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
+      </page>
+    </class>
+    <property>
+      <index>1</index>
+    </property>
+    <property>
+      <page>Comprendre.La-crise-de-Ceuta-provoque-un-pic-de-desinformation-sur-la-migration-Rapport-EDMO-n-3.WebHome</page>
+    </property>
+  </object>
+  <object>
+    <name>Comprendre.Carousel.WebHome</name>
+    <number>51</number>
+    <className>XWiki.Carousel.SlideClass</className>
+    <guid>6fc76390-6dbb-4db7-a3c4-054d09d372e9</guid>
+    <class>
+      <name>XWiki.Carousel.SlideClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <index>
+        <customDisplay/>
+        <disabled>0</disabled>
+        <hint/>
+        <name>index</name>
+        <number>2</number>
+        <numberType>long</numberType>
+        <prettyName>index</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.NumberClass</classType>
+      </index>
+      <page>
+        <cache>0</cache>
+        <classname/>
+        <customDisplay/>
+        <defaultValue/>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <freeText/>
+        <hint/>
+        <idField/>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>page</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>page</prettyName>
+        <relationalStorage>1</relationalStorage>
+        <separator> </separator>
+        <separators/>
+        <size>1</size>
+        <sort/>
+        <sql/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <valueField/>
+        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
+      </page>
+    </class>
+    <property>
+      <index>0</index>
+    </property>
+    <property>
+      <page>Comprendre.CEUTA-FUNERAILLES-DE-MLADIC-LA-DESINFORMATION-NOURRIT-RACISME-INTOLERANCE-ET-DIVISIONS-RAPPORT-MENSUEL-EDMO-N-4.WebHome</page>
     </property>
   </object>
 </xwikidoc>

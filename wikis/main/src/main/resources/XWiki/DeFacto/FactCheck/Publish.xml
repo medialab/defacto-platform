@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.FactCheck.Publish" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.FactCheck.Publish" locale="">
   <web>XWiki.DeFacto.FactCheck</web>
   <name>Publish</name>
   <language/>

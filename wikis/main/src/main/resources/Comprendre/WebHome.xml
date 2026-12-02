@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="Comprendre.WebHome" locale="">
+<xwikidoc version="1.6" reference="Comprendre.WebHome" locale="">
   <web>Comprendre</web>
   <name>WebHome</name>
   <language/>
@@ -11,21 +11,30 @@
   <author>xwiki:XWiki.Admin</author>
   <contentAuthor>xwiki:XWiki.Admin</contentAuthor>
   <version>1.1</version>
-  <title>Comprendre</title>
+  <title>Analyses</title>
   <comment/>
   <minorEdit>false</minorEdit>
   <syntaxId>xwiki/2.1</syntaxId>
   <hidden>true</hidden>
-  <content>(% class="box defacto-box" %)(((
-Cette rubrique présente des travaux réalisés par les partenaires du projet DE FACTO sous l'égide du [[médialab de SciencesPo&gt;&gt;https://medialab.sciencespo.fr/]]. Ces travaux exposent et analysent les mécanismes qui sous-tendent la production et la propagation d'informations et de désinformations.
-)))</content>
+  <content>{{velocity}}
+#set ($discard = $xwiki.ssx.use('Actus.WebHome'))
+{{/velocity}}
+
+(% class="box defacto-box" %)
+(((
+Cette rubrique présente des travaux de recherche réalisés par les partenaires du projet DE FACTO ainsi que la retransmission de séminaires de recherche, rendez-vous interdisciplinaires et wébinaires, réunissant chercheurs, journalistes et éducateurs aux médias et à l'information. Vous êtes chercheur ou chercheuse intéressé par ces travaux ? Restez informé(e) des dernières nouvelles DE FACTO en vous abonnant à [[notre newsletter&gt;&gt;Main.WebHome]].
+)))
+
+{{carousel reference="Comprendre.Carousel.WebHome" maxTextLength="800"/}}
+
+{{searchGrid class="XWiki.Article.ArticleClass" showHidden="false" sort="publicationDate:desc" facets="XWiki.TagClass.tags" cols="1" limit="12" itemDisplayer="XWiki.DeFacto.CardSearchGridItemDisplayer" filter="f_space_facet=0/Comprendre."/}}</content>
   <object>
     <name>Comprendre.WebHome</name>
     <number>0</number>
-    <className>XWiki.DocumentSheetBinding</className>
-    <guid>19f02f02-f0e6-4c4b-9391-87bad99df5fe</guid>
+    <className>XWiki.Section.SectionClass</className>
+    <guid>8fd5a3fa-2a19-41dc-9dbf-4e0194e84219</guid>
     <class>
-      <name>XWiki.DocumentSheetBinding</name>
+      <name>XWiki.Section.SectionClass</name>
       <customClass/>
       <customMapping/>
       <defaultViewSheet/>
@@ -33,34 +42,166 @@ Cette rubrique présente des travaux réalisés par les partenaires du projet DE
       <defaultWeb/>
       <nameField/>
       <validationScript/>
-      <sheet>
-        <cache>0</cache>
-        <classname/>
-        <customDisplay/>
+      <content>
+        <customDisplay>{{include reference="AppWithinMinutes.Content"/}}</customDisplay>
         <disabled>0</disabled>
-        <displayType>input</displayType>
         <hint/>
-        <idField/>
-        <multiSelect>0</multiSelect>
-        <name>sheet</name>
-        <number>1</number>
-        <picker>1</picker>
-        <prettyName>Sheet</prettyName>
-        <relationalStorage>0</relationalStorage>
-        <separator> </separator>
-        <separators/>
-        <size>30</size>
-        <sort>none</sort>
-        <sql/>
+        <name>content</name>
+        <number>2</number>
+        <prettyName>Content</prettyName>
+        <script/>
         <unmodifiable>0</unmodifiable>
         <validationMessage/>
         <validationRegExp/>
-        <valueField/>
-        <classType>com.xpn.xwiki.objects.classes.PageClass</classType>
-      </sheet>
+        <classType>com.xpn.xwiki.objects.classes.ComputedFieldClass</classType>
+      </content>
+      <title>
+        <customDisplay>{{include reference="AppWithinMinutes.Title"/}}</customDisplay>
+        <disabled>0</disabled>
+        <hint/>
+        <name>title</name>
+        <number>1</number>
+        <prettyName>Title</prettyName>
+        <script/>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <classType>com.xpn.xwiki.objects.classes.ComputedFieldClass</classType>
+      </title>
+    </class>
+  </object>
+  <object>
+    <name>Comprendre.WebHome</name>
+    <number>0</number>
+    <className>XWiki.StyleSheetExtension</className>
+    <guid>75154793-b633-4040-9cfe-c7b71277c493</guid>
+    <class>
+      <name>XWiki.StyleSheetExtension</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <cache>
+        <cache>0</cache>
+        <defaultValue>long</defaultValue>
+        <disabled>0</disabled>
+        <displayType>select</displayType>
+        <freeText>forbidden</freeText>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>cache</name>
+        <number>5</number>
+        <prettyName>Caching policy</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <separators>|, </separators>
+        <size>1</size>
+        <unmodifiable>0</unmodifiable>
+        <values>long|short|default|forbid</values>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </cache>
+      <code>
+        <contenttype>PureText</contenttype>
+        <disabled>0</disabled>
+        <editor>PureText</editor>
+        <name>code</name>
+        <number>2</number>
+        <prettyName>Code</prettyName>
+        <restricted>0</restricted>
+        <rows>20</rows>
+        <size>50</size>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
+      </code>
+      <contentType>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>select</displayType>
+        <freeText>forbidden</freeText>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>contentType</name>
+        <number>6</number>
+        <prettyName>Content Type</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <separators>|, </separators>
+        <size>1</size>
+        <unmodifiable>0</unmodifiable>
+        <values>CSS|LESS</values>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </contentType>
+      <name>
+        <disabled>0</disabled>
+        <name>name</name>
+        <number>1</number>
+        <prettyName>Name</prettyName>
+        <size>30</size>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      </name>
+      <parse>
+        <disabled>0</disabled>
+        <displayFormType>select</displayFormType>
+        <displayType>yesno</displayType>
+        <name>parse</name>
+        <number>4</number>
+        <prettyName>Parse content</prettyName>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.BooleanClass</classType>
+      </parse>
+      <use>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>select</displayType>
+        <freeText>forbidden</freeText>
+        <largeStorage>0</largeStorage>
+        <multiSelect>0</multiSelect>
+        <name>use</name>
+        <number>3</number>
+        <prettyName>Use this extension</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <separators>|, </separators>
+        <size>1</size>
+        <unmodifiable>0</unmodifiable>
+        <values>currentPage|onDemand|always</values>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </use>
     </class>
     <property>
-      <sheet>XWiki.DeFacto.Research.HomeSheet</sheet>
+      <cache>long</cache>
+    </property>
+    <property>
+      <code>.card .card-image-container .card-image, .card .card-image-container .card-image-placeholder {
+  object-fit: contain !important;
+  height: unset !important;
+}
+
+@media (min-width: 992px) {
+    .searchgrid-grid-item .card .card-image-container .card-image {
+        height: unset !important;
+    }
+}
+
+.card {
+  align-items: center !important;
+}</code>
+    </property>
+    <property>
+      <contentType/>
+    </property>
+    <property>
+      <name/>
+    </property>
+    <property>
+      <parse/>
+    </property>
+    <property>
+      <use>currentPage</use>
     </property>
   </object>
 </xwikidoc>

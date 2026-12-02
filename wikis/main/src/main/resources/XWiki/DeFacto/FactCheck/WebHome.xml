@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.FactCheck.WebHome" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.FactCheck.WebHome" locale="">
   <web>XWiki.DeFacto.FactCheck</web>
   <name>WebHome</name>
   <language/>
@@ -16,30 +16,5 @@
   <minorEdit>false</minorEdit>
   <syntaxId>xwiki/2.1</syntaxId>
   <hidden>true</hidden>
-  <content>{{velocity}}
-  #set ($columnsProperties = {
-    'doc.title': {"link":"view"},
-    'authors': {'html': true},
-    'themes': {},
-    'reviewRatingAlternateName' : {'class' : 'XWiki.DeFacto.Review.ClaimReviewClass', 'filterable' : 'true', 'sortable' : 'true'},
-    'pdate': {},
-    'published': {},
-    'media': {},
-    'doc.date': {'filterable': true},
-    'doc.author': {'link': 'author'},
-    '_actions': {'sortable':false, 'filterable':false, 'html':true, 'actions': ['edit','delete']}
-  })
-#set ($options = {
-    'className': 'XWiki.DeFacto.FactCheck.FactCheckClass',
-    'translationPrefix': 'factcheck.livetable.',
-    'tagCloud': true,
-    'rowCount': 100,
-    'maxPages': 10,
-    'selectedColumn': 'doc.date',
-    'defaultOrder': 'desc'
-})
-#set ($columns = ['doc.title', 'authors', 'themes', 'reviewRatingAlternateName', 'pdate', 'published', 'media', 'doc.creationDate', 'doc.date','doc.author', '_actions'])
-#livetable('factchecks' $columns $columnsProperties $options)
-##{{livetableExporter livetable="factchecks" format="csv" /}}
-{{/velocity}}</content>
+  <content>{{children/}}</content>
 </xwikidoc>

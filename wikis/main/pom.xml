@@ -21,13 +21,18 @@
           <groupId>javax.validation</groupId>
           <artifactId>validation-api</artifactId>
         </exclusion>
+        <!-- 1.0, the only release, is built on XWiki 11.10 and would drag its xar-model, bridge and extension-api,
+             with jdom 1 that the parent's enforcer bans. Those are core extensions the wiki already provides at its
+             own version, so they are left to the core. -->
+        <exclusion>
+          <groupId>org.xwiki.platform</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>org.xwiki.commons</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
       </exclusions>
-    </dependency>
-    <dependency>
-      <groupId>org.xwiki.contrib</groupId>
-      <artifactId>application-socialmediashare</artifactId>
-      <version>${socialMediaShare.version}</version>
-      <type>xar</type>
     </dependency>
   </dependencies>
   <build>

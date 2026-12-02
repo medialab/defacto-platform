@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="Administration.Aide.WebHome" locale="">
+<xwikidoc version="1.6" reference="Administration.Aide.WebHome" locale="">
   <web>Administration.Aide</web>
   <name>WebHome</name>
   <language/>
@@ -16,11 +16,40 @@
   <minorEdit>false</minorEdit>
   <syntaxId>xwiki/2.1</syntaxId>
   <hidden>false</hidden>
-  <content>= Aide =
+  <content>
 
-== Revue de presse ==
+{{box title="**Sommaire**"}}
+{{toc depth="2"/}}
+{{/box}}
+
+= Carrousel de la page d'accueil =
+
+{{embed attachment="carrousel.mp4" ratio="16:9"/}}
+
+= Intégration de vidéos =
+
+{{embed ratio="16:9" attachment="embed-demo.mp4" width="800px"/}}
+
+= Fact-checks =
+
+== Fact-checks vidéo ==
+
+* Se rendre dans le backoffice et sélectionner le média source.
+* Cliquer sur le bouton "Créer" puis sélectionner "Fact-check".
+* Remplir les différentes champs comme habituellement, avec une image de couverture, en saissant le tag "Fact-check vidéo" dans le champ des tags.
+* Sauvegarder et cliquer sur le menu en haut à droite &gt; PIèces jointes, et télécharger le fichier vidéo.
+* Editer à nouveau l'article, et dans le champ "Content", cliquer sur le bouton "+" de la barre d'outils pour insérer la macro "Vidéo" en indiquant dans le champ "Attachment" le nom du fichier de la vidéo, et "600px" en hauteur.
+* Sauvegarder puis publier. -&gt; En principe le fact-check apparaît alors dans la zone dédiée sur la page d'accueil.
+* NB : si possible, il est bon de réduire la taille de la vidéo pour que le téléchargement côté utilisateur soit le moins volumineux possible, à l'aide d'un logiciel comme [[Handbrake&gt;&gt;https://handbrake.fr/]], qui permet typiquement de diviser environ par quatre la taille des vidéos, sans dégradation visible de qualité dans un environnement web pour la taille de vidéo utilisée ici.
+
+== Fact-checks Grand Angle ==
+
+Pour marquer un fact-check comme Grand angle, vous devez sélectionner la valeur "Grand angle DE FACTO" dans le champs "Fact-checkeur" en éditant la page. Il est possible de sélectionner plusieurs valeurs, par exemple "France TV" pour un Grand angle.
+
+= Revue de presse =
 
 Pour publier un nouvel article dans la section //Revue de presse// :
+
 * Se rendre sur la page [[//À propos//&gt;&gt;A-propos.WebHome]]
 * Cliquer sur le bouton //Créer//
 * Saisir le titre de l'article
@@ -31,6 +60,5 @@ Pour publier un nouvel article dans la section //Revue de presse// :
 * Remplir uniquement l'abstract (la description complète n'est pas utilisée pour les articles de presse)
 * Indiquer la date de l'article
 * Saisir le lien vers l'article lui-même dans le champ //Lien externe//
-* Sauvegarder et vérifier que l'article apparaît bien dans l'onglet //Revue de presse// de l'à propos
-</content>
+* Sauvegarder et vérifier que l'article apparaît bien dans l'onglet //Revue de presse// de l'à propos</content>
 </xwikidoc>

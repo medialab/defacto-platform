@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.Carousel.CarouselTemplate" locale="">
+<xwikidoc version="1.6" reference="XWiki.Carousel.CarouselTemplate" locale="">
   <web>XWiki.Carousel</web>
   <name>CarouselTemplate</name>
   <language/>
@@ -32,7 +32,7 @@
       <nameField/>
       <validationScript/>
       <bgcolor>
-        <customDisplay/>
+        <customDisplay>{{include reference="XWiki.ColorPickerDisplayer"/}}</customDisplay>
         <disabled>0</disabled>
         <hint/>
         <name>bgcolor</name>
@@ -46,7 +46,7 @@
         <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
       </bgcolor>
       <color>
-        <customDisplay/>
+        <customDisplay>{{include reference="XWiki.ColorPickerDisplayer"/}}</customDisplay>
         <disabled>0</disabled>
         <hint/>
         <name>color</name>

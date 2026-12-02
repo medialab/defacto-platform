@@ -4,7 +4,7 @@
   <parent>
     <groupId>org.xwiki.contrib</groupId>
     <artifactId>parent-platform</artifactId>
-    <version>13.4</version>
+    <version>17.10.13</version>
   </parent>
   <groupId>com.xwiki.projects.defacto.platform</groupId>
   <artifactId>xwiki-defacto-platform-parent</artifactId>

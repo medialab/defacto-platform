@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.FactCheck.FactCheckClass" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.FactCheck.FactCheckClass" locale="">
   <web>XWiki.DeFacto.FactCheck</web>
   <name>FactCheckClass</name>
   <language/>
@@ -36,6 +36,7 @@
       <number>7</number>
       <picker>1</picker>
       <prettyName>authors</prettyName>
+      <restricted>0</restricted>
       <rows>5</rows>
       <size>40</size>
       <unmodifiable>0</unmodifiable>
@@ -53,6 +54,7 @@
       <number>22</number>
       <picker>0</picker>
       <prettyName>categories</prettyName>
+      <restricted>0</restricted>
       <rows>5</rows>
       <size>40</size>
       <unmodifiable>0</unmodifiable>
@@ -70,6 +72,7 @@
       <number>15</number>
       <picker>1</picker>
       <prettyName>chapeau</prettyName>
+      <restricted>0</restricted>
       <rows>5</rows>
       <size>40</size>
       <unmodifiable>0</unmodifiable>
@@ -100,6 +103,7 @@
       <number>17</number>
       <picker>1</picker>
       <prettyName>contentHtml</prettyName>
+      <restricted>0</restricted>
       <rows>5</rows>
       <size>40</size>
       <unmodifiable>0</unmodifiable>
@@ -145,6 +149,7 @@
       <number>13</number>
       <picker>1</picker>
       <prettyName>headerAudioDescription</prettyName>
+      <restricted>0</restricted>
       <rows>5</rows>
       <size>40</size>
       <unmodifiable>0</unmodifiable>
@@ -176,6 +181,7 @@
       <number>10</number>
       <picker>1</picker>
       <prettyName>headerImageCaption</prettyName>
+      <restricted>0</restricted>
       <rows>5</rows>
       <size>40</size>
       <unmodifiable>0</unmodifiable>
@@ -193,6 +199,7 @@
       <number>11</number>
       <picker>1</picker>
       <prettyName>headerImageCredits</prettyName>
+      <restricted>0</restricted>
       <rows>5</rows>
       <size>40</size>
       <unmodifiable>0</unmodifiable>
@@ -210,6 +217,7 @@
       <number>14</number>
       <picker>1</picker>
       <prettyName>headerVideo</prettyName>
+      <restricted>0</restricted>
       <rows>5</rows>
       <size>40</size>
       <unmodifiable>0</unmodifiable>
@@ -218,13 +226,21 @@
       <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
     </headerVideo>
     <interactionStatistic>
+      <contenttype>---</contenttype>
+      <customDisplay/>
       <disabled>0</disabled>
+      <editor>---</editor>
+      <hint/>
       <name>interactionStatistic</name>
       <number>23</number>
+      <picker>1</picker>
       <prettyName>interactionStatistic</prettyName>
+      <restricted>0</restricted>
       <rows>5</rows>
       <size>40</size>
       <unmodifiable>0</unmodifiable>
+      <validationMessage/>
+      <validationRegExp/>
       <classType>com.xpn.xwiki.objects.classes.TextAreaClass</classType>
     </interactionStatistic>
     <link>
@@ -251,6 +267,7 @@
       <number>21</number>
       <picker>1</picker>
       <prettyName>locations</prettyName>
+      <restricted>0</restricted>
       <rows>5</rows>
       <size>40</size>
       <unmodifiable>0</unmodifiable>
@@ -269,7 +286,7 @@
       <hint/>
       <idField/>
       <largeStorage>0</largeStorage>
-      <multiSelect>0</multiSelect>
+      <multiSelect>1</multiSelect>
       <name>media</name>
       <number>18</number>
       <picker>0</picker>
@@ -277,7 +294,7 @@
       <relationalStorage>1</relationalStorage>
       <separator> </separator>
       <separators/>
-      <size>1</size>
+      <size>10</size>
       <sort/>
       <sql>select doc.fullName, doc.title from XWikiDocument as doc, BaseObject as obj where obj.name = doc.fullName and obj.className = 'XWiki.DeFacto.Media.MediaClass' and doc.name not like '%Template' order by doc.title</sql>
       <unmodifiable>0</unmodifiable>
@@ -296,6 +313,7 @@
       <number>20</number>
       <picker>1</picker>
       <prettyName>mediaTopics</prettyName>
+      <restricted>0</restricted>
       <rows>5</rows>
       <size>40</size>
       <unmodifiable>0</unmodifiable>

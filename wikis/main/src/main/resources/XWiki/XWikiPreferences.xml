@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.XWikiPreferences" locale="">
+<xwikidoc version="1.6" reference="XWiki.XWikiPreferences" locale="">
   <web>XWiki</web>
   <name>XWikiPreferences</name>
   <language/>
@@ -180,6 +180,7 @@
       <number>26</number>
       <picker>0</picker>
       <prettyName>Confirmation eMail Content</prettyName>
+      <restricted>0</restricted>
       <rows>10</rows>
       <size>72</size>
       <tooltip/>
@@ -404,6 +405,7 @@
       <number>27</number>
       <picker>0</picker>
       <prettyName>Invitation eMail Content</prettyName>
+      <restricted>0</restricted>
       <rows>10</rows>
       <size>72</size>
       <tooltip/>
@@ -421,6 +423,7 @@
       <number>24</number>
       <picker>0</picker>
       <prettyName>Additional JavaMail properties</prettyName>
+      <restricted>0</restricted>
       <rows>6</rows>
       <size>60</size>
       <unmodifiable>0</unmodifiable>
@@ -527,6 +530,7 @@
       <number>60</number>
       <picker>0</picker>
       <prettyName>Ldap user fields mapping</prettyName>
+      <restricted>0</restricted>
       <rows>1</rows>
       <size>60</size>
       <unmodifiable>0</unmodifiable>
@@ -543,6 +547,7 @@
       <number>65</number>
       <picker>0</picker>
       <prettyName>Ldap groups mapping</prettyName>
+      <restricted>0</restricted>
       <rows>5</rows>
       <size>60</size>
       <unmodifiable>0</unmodifiable>
@@ -748,6 +753,7 @@
       <number>16</number>
       <picker>0</picker>
       <prettyName>HTTP Meta Info</prettyName>
+      <restricted>0</restricted>
       <rows>8</rows>
       <size>60</size>
       <tooltip/>
@@ -1060,17 +1066,14 @@
       <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
     </smtp_server>
     <smtp_server_password>
-      <customDisplay/>
       <disabled>0</disabled>
       <name>smtp_server_password</name>
       <number>23</number>
-      <picker>0</picker>
       <prettyName>Server password (optional)</prettyName>
       <size>30</size>
+      <storageType>Clear</storageType>
       <unmodifiable>0</unmodifiable>
-      <validationMessage/>
-      <validationRegExp/>
-      <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      <classType>com.xpn.xwiki.objects.classes.PasswordClass</classType>
     </smtp_server_password>
     <smtp_server_username>
       <customDisplay/>
@@ -1188,6 +1191,7 @@
       <number>25</number>
       <picker>0</picker>
       <prettyName>Validation eMail Content</prettyName>
+      <restricted>0</restricted>
       <rows>10</rows>
       <size>72</size>
       <tooltip/>
@@ -1414,7 +1418,7 @@
     <name>XWiki.XWikiPreferences</name>
     <number>1</number>
     <className>XWiki.XWikiGlobalRights</className>
-    <guid>6674a338-b63a-41dc-bf96-dd558a2f46cb</guid>
+    <guid>c4bf39ef-33c4-40a9-ac08-007013129f66</guid>
     <class>
       <name>XWiki.XWikiGlobalRights</name>
       <customClass/>
@@ -1487,7 +1491,7 @@
       <groups>XWiki.ConsortiumGroup</groups>
     </property>
     <property>
-      <levels>edit</levels>
+      <levels>edit,script</levels>
     </property>
     <property>
       <users/>
@@ -1661,6 +1665,7 @@
         <number>26</number>
         <picker>0</picker>
         <prettyName>Confirmation eMail Content</prettyName>
+        <restricted>0</restricted>
         <rows>10</rows>
         <size>72</size>
         <tooltip/>
@@ -1885,6 +1890,7 @@
         <number>27</number>
         <picker>0</picker>
         <prettyName>Invitation eMail Content</prettyName>
+        <restricted>0</restricted>
         <rows>10</rows>
         <size>72</size>
         <tooltip/>
@@ -1902,6 +1908,7 @@
         <number>24</number>
         <picker>0</picker>
         <prettyName>Additional JavaMail properties</prettyName>
+        <restricted>0</restricted>
         <rows>6</rows>
         <size>60</size>
         <unmodifiable>0</unmodifiable>
@@ -2008,6 +2015,7 @@
         <number>60</number>
         <picker>0</picker>
         <prettyName>Ldap user fields mapping</prettyName>
+        <restricted>0</restricted>
         <rows>1</rows>
         <size>60</size>
         <unmodifiable>0</unmodifiable>
@@ -2024,6 +2032,7 @@
         <number>65</number>
         <picker>0</picker>
         <prettyName>Ldap groups mapping</prettyName>
+        <restricted>0</restricted>
         <rows>5</rows>
         <size>60</size>
         <unmodifiable>0</unmodifiable>
@@ -2229,6 +2238,7 @@
         <number>16</number>
         <picker>0</picker>
         <prettyName>HTTP Meta Info</prettyName>
+        <restricted>0</restricted>
         <rows>8</rows>
         <size>60</size>
         <tooltip/>
@@ -2541,17 +2551,14 @@
         <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
       </smtp_server>
       <smtp_server_password>
-        <customDisplay/>
         <disabled>0</disabled>
         <name>smtp_server_password</name>
         <number>23</number>
-        <picker>0</picker>
         <prettyName>Server password (optional)</prettyName>
         <size>30</size>
+        <storageType>Clear</storageType>
         <unmodifiable>0</unmodifiable>
-        <validationMessage/>
-        <validationRegExp/>
-        <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+        <classType>com.xpn.xwiki.objects.classes.PasswordClass</classType>
       </smtp_server_password>
       <smtp_server_username>
         <customDisplay/>
@@ -2669,6 +2676,7 @@
         <number>25</number>
         <picker>0</picker>
         <prettyName>Validation eMail Content</prettyName>
+        <restricted>0</restricted>
         <rows>10</rows>
         <size>72</size>
         <tooltip/>
@@ -2733,7 +2741,7 @@
       <authenticate_view>0</authenticate_view>
     </property>
     <property>
-      <colorTheme>XWiki.DeFacto.LnF.Theme</colorTheme>
+      <colorTheme>XWiki.Look.Astrakan.Theme</colorTheme>
     </property>
     <property>
       <comment_anonymous>---</comment_anonymous>
@@ -2753,7 +2761,7 @@ Hello ${xwiki.getUserName("$xwikiname", false)},
 Your account on ${wikiname} has been successfully activated. You can now login at ${host}${xwiki.getURL('XWiki.XWikiLogin', 'login')} using your username (${xwiki.getDocument($xwikiname).documentReference.name}).</confirmation_email_content>
     </property>
     <property>
-      <core.defaultDocumentSyntax>xwiki/2.1</core.defaultDocumentSyntax>
+      <core.defaultDocumentSyntax/>
     </property>
     <property>
       <dateformat>dd/MM/yyyy HH:mm</dateformat>
@@ -2877,6 +2885,23 @@ Your account on ${wikiname} has been successfully activated. You can now login a
 &lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
 &lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;
 &lt;link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&amp;display=swap" rel="stylesheet"&gt; 
+&lt;!-- Needed for Google Search Console ownership verification --&gt;
+&lt;meta name="google-site-verification" content="SO9E-n00sXL5HenzNP_k3fsZjTA1Iha0eqJmDbiKxcI" /&gt;
+&lt;!-- Matomo --&gt;
+&lt;script&gt;
+  var _paq = window._paq = window._paq || [];
+  /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+  _paq.push(['trackPageView']);
+  _paq.push(['enableLinkTracking']);
+  (function() {
+    var u="//piwik.xwiki.com/";
+    _paq.push(['setTrackerUrl', u+'matomo.php']);
+    _paq.push(['setSiteId', '24']);
+    var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
+    g.async=true; g.src=u+'matomo.js'; s.parentNode.insertBefore(g,s);
+  })();
+&lt;/script&gt;
+&lt;!-- End Matomo Code --&gt;
 &lt;link rel="manifest" href="$xwiki.getAttachmentURL('XWiki.PWA.WebHome', 'manifest.json')" /&gt;
 &lt;meta name="mobile-web-app-capable" content="yes" /&gt;
 &lt;meta name="apple-mobile-web-app-capable" content="yes" /&gt;
@@ -2891,7 +2916,7 @@ Your account on ${wikiname} has been successfully activated. You can now login a
       <multilingual>0</multilingual>
     </property>
     <property>
-      <obfuscateEmailAddresses>0</obfuscateEmailAddresses>
+      <obfuscateEmailAddresses/>
     </property>
     <property>
       <parent/>
@@ -2933,7 +2958,7 @@ Your account on ${wikiname} has been successfully activated. You can now login a
       <showinformation/>
     </property>
     <property>
-      <skin>XWiki.DeFacto.LnF.Skin</skin>
+      <skin>XWiki.Look.Astrakan.Skin</skin>
     </property>
     <property>
       <smtp_port/>
@@ -2960,10 +2985,10 @@ Your account on ${wikiname} has been successfully activated. You can now login a
       <timezone/>
     </property>
     <property>
-      <title>$tdoc.getRenderedTitle('plain/1.0')#if ($doc.fullName != 'Main.WebHome') – De Facto – Des clés pour mieux s'informer#end</title>
+      <title>$tdoc.getRenderedTitle('plain/1.0')#if ($doc.fullName != 'Main.WebHome') – DE FACTO – Des clés pour mieux s'informer#end</title>
     </property>
     <property>
-      <upload_maxsize>1073741824000000</upload_maxsize>
+      <upload_maxsize>107374182400</upload_maxsize>
     </property>
     <property>
       <validation_email_content>#set ($wikiname = $request.serverName)

@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.FactCheck.FactCheckTranslations" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.FactCheck.FactCheckTranslations" locale="">
   <web>XWiki.DeFacto.FactCheck</web>
   <name>FactCheckTranslations</name>
   <language/>
@@ -39,7 +39,7 @@ XWiki.DeFacto.FactCheck.FactCheckClass_top=Fact-check du jour
 XWiki.DeFacto.FactCheck.FactCheckClass_published=Publié
 XWiki.DeFacto.FactCheck.FactCheckClass_mediaTopics=Media topics
 XWiki.DeFacto.FactCheck.FactCheckClass_categories=Catégories / Tags
-XWiki.DeFacto.FactCheck.FactCheckClass_media=Média
+XWiki.DeFacto.FactCheck.FactCheckClass_media=Fact-checkeur
 XWiki.DeFacto.FactCheck.FactCheckClass_locations=Zones géographiques
 
 # Sheet keys
@@ -72,6 +72,7 @@ factcheck.livetable._actions.delete=Supprimer
 factcheck.livetable.emptyvalue=-
 factcheck.livetable.reviewRatingAlternateName=Évaluation
 
+solr.sortBy.property.XWiki.DeFacto.FactCheck.FactCheckClass.pdate_sortDate=Date de publication
 
 # Live table specific keys
 factcheck.livetable.subtitle=Sous-titre
@@ -80,8 +81,8 @@ factcheck.livetable.subtitle=Sous-titre
 factcheck.entry.name=Fact-check
 factcheck.entry.hint=Fact-check destiné à être publié sur l'observatoire De Facto
 
-# Deprecated keys
-factcheck.dataSpace.title=Data
+solr.field.hidden=Publié
+solr.field.hidden_0=Publié
 </content>
   <object>
     <name>XWiki.DeFacto.FactCheck.FactCheckTranslations</name>

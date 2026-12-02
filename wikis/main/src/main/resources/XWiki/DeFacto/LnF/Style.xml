@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.LnF.Style" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.LnF.Style" locale="">
   <web>XWiki.DeFacto.LnF</web>
   <name>Style</name>
   <language/>
@@ -57,6 +57,7 @@
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>
@@ -169,6 +170,7 @@
         <name>code</name>
         <number>2</number>
         <prettyName>Code</prettyName>
+        <restricted>0</restricted>
         <rows>20</rows>
         <size>50</size>
         <unmodifiable>0</unmodifiable>
@@ -265,23 +267,6 @@ body {
   }
 }
 
-.drawer-default .drawer-brand {
-  background-color: @defacto-primary;
-  .brand-links .brand-user, a {
-    color: white;
-  }
-}
-
-#hierarchy.breadcrumb {
-  display: none;
-}
-
-body[class*="space-XWiki\.DeFacto"] {
-  #hierarchy.breadcrumb {
-    display: block;
-  }
-}
-
 #menuview {
   .container-fluid {
     display: flex;
@@ -290,7 +275,6 @@ body[class*="space-XWiki\.DeFacto"] {
       #companylogo {
         padding: 1em;
         .navbar-brand img {
-          height: 65px;
           max-width: inherit;
         }
       }
@@ -393,38 +377,12 @@ body[class*="space-XWiki\.DeFacto"] {
   box-shadow: none;
   border-radius: 0;
   font-weight: 300;
-  background: #fff;
   h2 {
     font-size: 25px;
     margin-top: 0;
     a {
       color: black;
       font-weight: bold;
-    }
-  }
-}
-
-.nav-tabs &gt; li &gt; a {
-  font-size: 18px;
-}
-
-.defacto-tags {
-  padding: 1em 0 0 0;
-  ul {
-    list-style: none;
-    padding-left: 0;
-    li {
-      display: inline-block;
-      margin-right: 1em;
-      background: @lightgrey;
-      padding: 0.5em 1em;
-      border-radius: @border-radius-base;
-      text-transform: uppercase;
-      font-size: 16px;
-      margin-bottom: 0.5em;
-      a {
-        color: white;
-      }
     }
   }
 }
@@ -451,7 +409,7 @@ body[class*="space-XWiki\.DeFacto"] {
     img {
       margin-right: 1em;
       margin-bottom: 1em;
-      width: 130px;
+      width: 320px;
     }
   }
 }
@@ -476,7 +434,6 @@ body[class*="space-XWiki\.DeFacto"] {
 
 #xdocFooter {
   /* This is to push the social media sharing buttons to the right. */
-  justify-content: flex-end;
   #xdocTags, #xdocAuthors {
     display: none;
   }
@@ -496,14 +453,13 @@ body[class*="space-XWiki\.DeFacto"] {
 @media (min-width: @screen-md-min) {
   #menuview {
     /** Align menu vertically with content columns. */
-    padding-right: 15px;
+    /**padding-right: 15px;
     padding-left: 15px;
+    */
     .navbar {
       position: fixed;
       z-index: 10;
       width: 100%;
-      margin-left: -15px;
-      padding-left: 15px;
       box-shadow: 0 2px 3px rgba(0, 0, 0, 0.175);
     }
     .container-fluid {
@@ -534,9 +490,9 @@ body[class*="space-XWiki\.DeFacto"] {
             &amp;#tmNotifications {
               display: block;
             }
-            &amp;#tmMobileSearch {
+            /*&amp;#tmMobileSearch {
               display: none;
-            }
+            }*/
           }
           .notifications-count {
             top: 23px;
@@ -563,13 +519,6 @@ body[class*="space-XWiki\.DeFacto"] {
     padding: 20px 30px;
   }
 
-  body[class*="space-A-propos"], body[class*="space-About"], body[class*="space-Actus"], body[class*="space-Comprendre"], body[class*="space-Explorer"], body[class*="space-Mentions-legales"] {
-    #mainContentArea, #xdocFooter {
-      max-width: 1100px;
-      margin: auto;
-    }
-  }
-
   /** Used for the cover image in NewsSheet, PublicationSheet, ResourceSheet, SoftwareSheet */
   .defacto-sheet-cover-image {
     float: right;
@@ -594,7 +543,6 @@ body[class*="space-XWiki\.DeFacto"] {
 
 @media (min-width: @screen-lg-min) {
   #menuview .container-fluid .navbar-header #companylogo .navbar-brand img {
-    height: 65px;
     margin-top: 0;
   }
   #menuview .container-fluid #xwikimainmenu {
@@ -624,7 +572,16 @@ body[class*="space-XWiki\.DeFacto"] {
     .btn-defacto();
   }
 }
-</code>
+
+body.preference-underlining-only-inline-links #xwikicontent a {
+  text-decoration: none;
+}
+
+@media (max-width: @screen-lg-min) {
+  #xwikimaincontainer {
+    background: white;
+  }
+}</code>
     </property>
     <property>
       <contentType>LESS</contentType>
