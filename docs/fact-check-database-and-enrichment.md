@@ -67,7 +67,7 @@ With `format=csv`, each fact-check becomes one row: media, ID, title, DE FACTO U
 
 ## Producing the enrichment
 
-The enrichment is run by the médialab outside the platform, with the `defacto-enrichment` package of [`defacto-enrichment-public`](https://github.com/medialab/defacto-enrichment-public). It relies on [`minall`](https://github.com/medialab/minall), which uses the platform API clients of [`minet`](https://github.com/medialab/minet) (and Buzzsumo) to collect data about URLs.
+The enrichment is run by the médialab outside the platform, with the `defacto-enrichment` package of [`defacto-enrichment-public`](https://github.com/medialab/defacto-enrichment-public). It relies on [`minall`](https://github.com/medialab/minall), which uses the platform API clients of [`minet`](https://github.com/medialab/minet) (and Buzzsumo) to collect data about URLs. [defacto-enrichment-overview.md](defacto-enrichment-overview.md) describes that repository, its data structures and processes, and its known issues.
 
 ### Input
 
