@@ -15,7 +15,7 @@ The importer has four goals:
 
 ## Prerequisites
 
-The importer runs only inside XWiki, with the DE FACTO application installed: it writes wiki pages into XClasses that only that application defines.
+The importer runs only inside XWiki, with the DE FACTO application installed: it writes wiki pages into XClasses that only that application defines. Its feed reader, the `rss-core` module, needs no wiki and can be used on its own (see [Code](#code)).
 
 ## How to run it
 
@@ -74,7 +74,7 @@ One hidden page per new item, `Medias.<Media>.Fact-checks.<Name>.WebHome`, where
 
 ## Relation to the pivot format
 
-The pivot format is the contract between the partner media and the platform: it says which RSS elements a partner should emit so that ingestion can be automated. It is a recommendation, not a strict requirement (its own introduction says so), and the importer is correspondingly tolerant: every element is optional, and several media-specific deviations are worked around in code (see [Media-specific workarounds](#media-specific-workarounds)).
+The pivot format is the contract between the partner media and the platform: it says which RSS elements a partner should emit so that ingestion can be automated. It is a recommendation, not a strict requirement (its own introduction says so), and the importer is correspondingly tolerant: every element is optional, and several media-specific deviations are worked around in code: AFP Factuel's `content:enclosed` body (in the table below), its lead repeated in the body and FTVI's tweet iframes (see [Content conversion](#content-conversion)), the French `Personne` author type and invalid claim dates (see [ClaimReview extraction](#claimreview-extraction)), and 20 Minutes' long image file names (see [Processing pipeline](#processing-pipeline)).
 
 The importer is the consumer of the pivot format. The table below maps each pivot-format element to what the importer does with it. Feed parsing is done by ROME (`com.rometools.rome`), so standard RSS elements are read through ROME's `SyndEntry`, and extension elements through `SyndEntry.getForeignMarkup()`.
 
@@ -151,20 +151,19 @@ The script service refuses the call unless the author of the calling script has 
 
 ### Processing pipeline
 
-For the media given in the request, `DefaultRssFeedImporter`:
+For the media given in the request, `DefaultRssFeedImporter` runs the steps below. Each step names the module that runs it: `rss-importer` does what needs the wiki, and `rss-core` the rest.
 
-1. Reads the media's `MediaClass` object. It stops if there is no `feed`. It makes sure `site` ends with `/`, because `site` is used later to make relative links absolute.
-2. Reads the optional `RssAccount` credentials.
-3. Fetches the feed (sending `Accept: application/rss+xml, application/atom+xml, ...` and the basic-auth header when credentials exist), and parses it with ROME's `SyndFeedInput` through ROME's `XmlReader`, which takes the encoding from the HTTP header and the XML prolog.
-4. Takes the **first 30 entries** of the feed. For each one it computes the target page `Medias.<Media>.Fact-checks.<Name>.WebHome` and **skips the entry if that page exists**. `<Name>` is the title transformed by the wiki's entity name strategy when name transformation is enabled in the wiki's configuration, and the title itself otherwise, cut at 200 characters. Deduplication is therefore by title, not by `guid`. An entry without a title is skipped with a warning in the log.
-5. Creates the page, sets its title, and adds a `FactCheckClass` object filled from the feed elements listed in [Relation to the pivot format](#relation-to-the-pivot-format), with `media` set to the media page and `published` set to `0`.
-6. Imports the header image: when the first enclosure is an image, downloads it and attaches it (file name cut at 200 characters) and stores the file name in `headerImage`. When the download fails, `headerImage` keeps the image URL. An audio enclosure is stored as a URL in `headerAudio`.
-7. Walks the entry's foreign markup: `content:enclosed` replaces the body, `schema:review` is parsed as JSON, and `media:content` / `media:group` children fill the image caption and credit or the header audio.
-8. Converts the body (see [Content conversion](#content-conversion)) and stores it as the page content. The raw HTML, with line breaks added around block elements, goes to `contentHtml`.
-9. Adds a `ClaimReviewClass` object, empty when the item has no `schema:review` (see [ClaimReview extraction](#claimreview-extraction)). JSON that does not parse is stored as is in `json`.
-10. Marks the page hidden and saves it.
+1. **Load the media** (`rss-importer`, `MediaFeedLoader`). Reads the media's `MediaClass` object, and stops if there is no `feed`. Makes sure `site` ends with `/`, because `site` is used later to make relative links absolute. Reads the optional `RssAccount` credentials. `MediaFeed` turns these settings into the `FeedSource` that `rss-core` reads, with DE FACTO's conversion options.
+2. **Fetch the feed** (`rss-core`, `readEntries`). Fetches the feed (sending `Accept: application/rss+xml, application/atom+xml, ...` and the basic-auth header when credentials exist), and parses it with ROME's `SyndFeedInput` through ROME's `XmlReader`, which takes the encoding from the HTTP header and the XML prolog. A feed that cannot be downloaded or parsed fails the whole import with `RssFeedImportException`.
+3. **Pick the new entries** (`rss-importer`). Takes the **first 30 entries** of the feed. For each one it computes the target page `Medias.<Media>.Fact-checks.<Name>.WebHome` and **skips the entry if that page exists**. `<Name>` is the title transformed by the wiki's entity name strategy when name transformation is enabled in the wiki's configuration, and the title itself otherwise, cut at 200 characters. Deduplication is therefore by title, not by `guid`. An entry without a title is skipped with a warning in the log. This runs before any conversion or download, so an entry already imported costs nothing.
+4. **Read the header** (`rss-core`, `readRecord`, which runs steps 4 to 7 for each new entry). When the first enclosure is an image with an absolute URL, downloads it and hands it to the importer's `ImageStore`, which attaches it to the page under the last segment of its URL, cut at 200 characters because 20 Minutes' image URLs make very long file names. An audio enclosure is kept as a URL.
+5. **Walk the foreign markup** (`rss-core`). `content:enclosed` replaces the body, `schema:review` is kept for step 7, and `media:content` / `media:group` children give the image caption and credit or the header audio.
+6. **Convert the HTML** (`rss-core`). The lead and the captions are parsed into XDOMs, and the body is converted (see [Content conversion](#content-conversion)), its images going to the same `ImageStore`. The raw HTML of the body, with line breaks added around block elements, is kept for `contentHtml`.
+7. **Parse the ClaimReview** (`rss-core`) from `schema:review` (see [ClaimReview extraction](#claimreview-extraction)). JSON that does not parse is kept as is, with a warning.
+8. **Fill the page** (`rss-importer`, `FactCheckEntryImporter`). Creates the page, sets its title, and adds a `FactCheckClass` object filled from the feed elements listed in [Relation to the pivot format](#relation-to-the-pivot-format), with the lead, captions and body rendered to XWiki 2.1, `headerImage` set to the attachment name, or to the image URL when the download failed, `media` set to the media page and `published` set to `0`. Adds a `ClaimReviewClass` object, empty when the item has no `schema:review`. Marks the page hidden.
+9. **Save** (`rss-importer`). Saves the page, unless the import is a dry run. A dry run still downloads the feed and the images: it only skips the save.
 
-Steps 3 and 6 to 8, and the parsing of step 9, run in `rss-core`. The other steps, and writing the record to the page, run in `rss-importer`.
+What cannot be read, downloaded or converted in one entry does not fail the import. It is logged, and returned in the entry's `ImportedEntry.getWarnings()`.
 
 ### Content conversion
 
@@ -184,6 +183,8 @@ The body is HTML written for the partner's site. `HtmlBodyConverter` converts it
 | `figure` with an image | `{{figure}}` holding the downloaded image and a `{{figureCaption}}` |
 | anything else (`script`, `iframe`) | when the source's HTML is trusted, as DE FACTO's partner feeds are, `{{html clean="false"}}` holding the original element, with the original names of the attributes the XHTML renderer prefixes with `data-xwiki-translated-attribute-` (`allowfullscreen`, `frameborder`, `async`); otherwise nothing, with a warning, since that macro would run the element wherever the content is displayed |
 
+When the source asks for it, the first paragraph is then dropped. DE FACTO asks for it for AFP Factuel (`Medias.Factuel`), whose body repeats the lead that already goes to `chapeau`.
+
 **Import the images and fix the links.** If the body holds `<figure>` elements, each figure's image is downloaded, stored and wrapped in a `{{figure}}` macro with its caption. Otherwise every image in the body is downloaded and stored, and its reference replaced by what the image store returned, an attachment for DE FACTO. Finally every link whose path starts with `/` becomes a URL on the media's site, which turns the partner's root-relative links into absolute ones.
 
 ### ClaimReview extraction
@@ -194,10 +195,10 @@ The body is HTML written for the partner's site. `HtmlBodyConverter` converts it
 | --- | --- |
 | `claimReviewed` | `claimReviewed` |
 | `itemReviewed.author.name` | `itemReviewedAuthorName` |
-| `itemReviewed.author.@type` | `itemReviewedAuthorType` |
+| `itemReviewed.author.@type` (`Personne`, which Factuel emitted, becomes `Person`, here and everywhere in `json`) | `itemReviewedAuthorType` |
 | `itemReviewed.author.url` | `itemReviewedAuthorUrl` |
 | `itemReviewed.appearance` (a URL, the `url` of a `CreativeWork` object, or the first element of an array) | `itemReviewedAppearanceUrl` |
-| `itemReviewed.datePublished` (its date part, before any `T`) | `itemReviewedDatePublished` |
+| `itemReviewed.datePublished` (its date part, before any `T`; ignored when the year does not have four digits or the value contains `252024`, two invalid forms AFP sent, such as `82025-01-08`) | `itemReviewedDatePublished` |
 | `reviewRating.ratingValue` | `reviewRatingValue` |
 | `reviewRating.alternateName` | `reviewRatingAlternateName` |
 | the whole text | `json` |
