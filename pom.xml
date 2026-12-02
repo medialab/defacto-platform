@@ -95,6 +95,7 @@
     </pluginManagement>
   </build>
   <modules>
+    <module>rss-importer</module>
     <module>wikis</module>
   </modules>
 </project>

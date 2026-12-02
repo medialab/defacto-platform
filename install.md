@@ -21,6 +21,7 @@ Install the following extensions:
 * OpenCSV: com.opencsv:opencsv version 3.10
 * Script Component
 * Social Media Share extension: https://git.xwikisas.com/xwiki-sas-cpt/defacto/application-socialmediashare
+* DE FACTO RSS Feed Importer: com.xwiki.projects.defacto.platform:xwiki-defacto-platform-rss-importer, at the version of the XAR, built from the `rss-importer` module. Importing the XAR by hand does not install it, and the media pages' import button fails without it. It needs the HTML 4.01 syntax extension above.
 
 Uninstall the following extensions:
 
@@ -49,11 +50,10 @@ No specific configuration.
 * Update wiki to monolingual, French only (check)
 * Import XAR with Admin account, with options "reset history to 1.1", and "import as backup package" activated
 * Add API key in xwiki.cfg: defacto.api.key
-* Add BasicAuth accounts for protected feeds, for example: 
-  * defacto.media.Factuel.feed.login=
-  * defacto.media.Factuel.feed.password=
+* Add BasicAuth accounts for protected feeds: for each such media, create the page `Medias.<Media>.RssAccount` with `username:password` as its only content, and restrict its view right to `XWikiAdminGroup`. The account is sent to the feed's host only.
 
 ### Upgrade
 
+* Install or upgrade the DE FACTO RSS Feed Importer extension at the version of the XAR (see Extensions)
 * Download XAR
 * Import XAR with Admin account, with options "reset history to 1.1", and "import as backup package" activated

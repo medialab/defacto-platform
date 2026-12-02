@@ -12,6 +12,12 @@
   <name>XWiki Projects - De Facto Platform - Main wiki</name>
   <packaging>xar</packaging>
   <dependencies>
+    <!-- XWiki.DeFacto.FactCheck.RssFeedImporter calls its script service. -->
+    <dependency>
+      <groupId>com.xwiki.projects.defacto.platform</groupId>
+      <artifactId>xwiki-defacto-platform-rss-importer</artifactId>
+      <version>${project.version}</version>
+    </dependency>
     <dependency>
       <groupId>org.xwiki.contrib</groupId>
       <artifactId>api-extra-xar-entry-types</artifactId>

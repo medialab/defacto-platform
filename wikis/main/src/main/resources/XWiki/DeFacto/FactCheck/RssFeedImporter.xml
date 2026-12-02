@@ -1,534 +1,55 @@
 <?xml version="1.1" encoding="UTF-8"?>
 
-<xwikidoc version="1.4" reference="XWiki.DeFacto.FactCheck.RssFeedImporter" locale="">
+<xwikidoc version="1.6" reference="XWiki.DeFacto.FactCheck.RssFeedImporter" locale="">
   <web>XWiki.DeFacto.FactCheck</web>
   <name>RssFeedImporter</name>
   <language/>
   <defaultLanguage/>
   <translation>0</translation>
   <creator>xwiki:XWiki.Admin</creator>
-  <parent>WebHome</parent>
+  <parent>Main.WebHome</parent>
   <author>xwiki:XWiki.Admin</author>
   <contentAuthor>xwiki:XWiki.Admin</contentAuthor>
   <version>1.1</version>
-  <title>RSS Feed Importer</title>
+  <title>RssFeedImporter</title>
   <comment/>
   <minorEdit>false</minorEdit>
   <syntaxId>xwiki/2.1</syntaxId>
   <hidden>true</hidden>
-  <content>{{groovy}}
-import java.text.Normalizer
-import org.apache.commons.io.IOUtils
-import com.sun.syndication.io.SyndFeedInput
-import com.sun.syndication.io.XmlReader
-import groovy.json.*
-import org.xwiki.rendering.internal.macro.rss.*
-import org.xwiki.rendering.macro.rss.*
-import org.xwiki.rendering.block.*;
-import org.xwiki.rendering.block.match.*;
-import org.xwiki.rendering.listener.reference.*;
+  <content>{{velocity}}
+## Imports the latest items of a media's RSS feed as hidden, unpublished fact-check pages. The import itself is in
+## the DE FACTO RSS Feed Importer extension (com.xwiki.projects.defacto.platform:xwiki-defacto-platform-rss-importer),
+## whose script service requires Programming Right of this page's author.
+## The import button of XWiki.DeFacto.Media.MediaSheet calls this page with action=import, media=&lt;media page
+## reference&gt; and a CSRF token. With a debug parameter, the generated pages are shown instead of being saved.
+#if ($request.action == 'import' &amp;&amp; "$!request.media" != '' &amp;&amp; $services.csrf.isTokenValid($request.token))
+  #set ($dryRun = $request.getParameterMap().containsKey('debug'))
+  #set ($result = $services.defactoRssFeedImporter.importFeed($request.media, $dryRun))
+  #if ($dryRun)
+    #foreach ($entry in $result.entries)
 
-def HttpURLConnection connect(String url, String username, String password) {
-  URL urlObj = new URL(url)
-  HttpURLConnection httpcon = (HttpURLConnection)urlObj.openConnection();
-  if (username != null &amp;&amp; password != null) {
-    String encoding = Base64.getEncoder().encodeToString("$username:$password".getBytes());
-    httpcon.setRequestProperty("Authorization", "Basic " + encoding);
-  }
-  httpcon.setConnectTimeout(50000);
-  httpcon.setReadTimeout(50000);
-  httpcon.connect();
-  return httpcon;
-}
+== $services.rendering.escape($entry.title, $xwiki.currentContentSyntaxId) ==
 
-// TODO: handle exceptions properly
-def byte[] getBytes(String url, String username, String password) {
-  try {
-    def httpcon = connect(url, username, password);
-    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    IOUtils.copy(httpcon.getInputStream(), baos);
-    return baos.toByteArray();
-  } catch (IOException e) {
-    e.printStackTrace()
-  }
-}
+      #foreach ($warning in $entry.warnings)
+* $services.rendering.escape($warning, $xwiki.currentContentSyntaxId)
+      #end
 
-/** Extract info from media:content node and store it in the header image or header audio object attributes */
-
-def void maybeExtractEnclosureMetadataFromMediaContentNode(enclosure, foreignElement, namespace, object) {
-  def url = foreignElement.getAttributeValue('url');
-  if (url != null &amp;&amp; url.equals(enclosure)) {
-    def description = foreignElement.getChildText('description', namespace);
-    def credit = foreignElement.getChildText('credit', namespace);
-    if (description != null) {
-      // Header image description can contain html -&gt; we transform it to wiki syntax.
-      def descriptionXdom = services.rendering.parse('&lt;div&gt;' + description.trim() + '&lt;/div&gt;', 'html/4.01')
-      object.set('headerImageCaption', services.rendering.render(descriptionXdom, 'xwiki/2.1'));
-    }
-    if (credit  != null) {
-      object.set('headerImageCredits', credit);
-    }
-  } else if (url != null) {
-    // Likely an audio
-    def type = foreignElement.getAttributeValue('type');
-    if (type.startsWith('audio')) {
-      object.set('headerAudio', url);
-      def description = foreignElement.getChildText('description', namespace);
-      if (description != null) {
-        // Header audio description can contain html -&gt; we transform it to wiki syntax.
-        def descriptionXdom = services.rendering.parse('&lt;div&gt;' + description.trim() + '&lt;/div&gt;', 'html/4.01')
-        object.set('headerAudioDescription', services.rendering.render(descriptionXdom, 'xwiki/2.1'));
-      }
-    }
-  }
-}
-
-if (request.action == 'import' &amp;&amp; request.media != null &amp;&amp; services.csrf.isTokenValid(request.token)) {
-  def FACTCHECKS_SPACE = 'Fact-checks';
-  def MEDIA_RSS = "http://search.yahoo.com/mrss/"
-  def media = request.media
-  def mediaReference = services.model.resolveDocument(media)
-  def mediaPage = xwiki.getDocument(mediaReference)
-  def mediaObj = mediaPage.getObject('XWiki.DeFacto.Media.MediaClass')
-  if (mediaObj != null &amp;&amp; mediaObj.getValue('feed') != null) {
-    def mediaHome = mediaObj.getValue('site')
-    // Make sure the site ends with a slash because the site will be used to build up absolute URLs from relative ones
-    if (!mediaHome.endsWith('/'))
-      mediaHome = "${mediaHome}/"
-    def mediaFeed = mediaObj.getValue('feed')
-
-    def mediaShortName = mediaReference.getParent().getName()
-    def username = xwiki.getXWiki().Param("defacto.media.${mediaShortName}.feed.login", null)
-    def password = xwiki.getXWiki().Param("defacto.media.${mediaShortName}.feed.password", null)
-    def httpcon = connect(mediaFeed, username, password)
-    def input = new SyndFeedInput();
-    def feedStr = IOUtils.toString(new XmlReader(httpcon));
-	feedStr = feedStr.replaceAll(' UTC&lt;', ' +0100&lt;')
-	def feed = input.build(new StringReader(feedStr));
-    //def feed = input.build(new XmlReader(httpcon));
-
-    def newEntriesCount = 0
-    feed.entries.eachWithIndex{ it, index -&gt;
-      // Exclude a specific 20 Minutes article with too long enclosure name until #175 gets fixed
-      if (index &lt; 30) {
-        def title = it.title.trim()
-        def author = it.author
-        def publishedDate = it.publishedDate
-        def guid = it.uri
-        def link = it.link
-        def categories = it.categories
-        def mediaTopics = new StringBuffer()
-        def locations = new StringBuffer()
-        def tags = new StringBuffer()
-        if (categories != null) {
-          categories.each{ category -&gt;
-            if (category.name != null) {
-              if (category.name.startsWith('Media topic/')) {
-                mediaTopics.append(category.name.substring(12) + '\n')
-              } else if (category.name.startsWith('Location/')) {
-                locations.append(category.name.substring(9) + '\n')
-              } else if (category.name.startsWith('Tags/')) {
-                tags.append(category.name.substring(5) + '\n')
-              } else {
-                tags.append(category.name + '\n')
-              }
-            }
-          }
-        }
-
-        def enclosures = it.enclosures;
-        def enclosure = null;
-        def enclosureType = null;
-        if (enclosures.size() &gt; 0 &amp;&amp; enclosures.get(0).url != null) {
-          enclosure = enclosures[0].url;
-          enclosureType = enclosures[0].type;
-        }
-
-        def pageId = services.modelvalidation.transformName(title.trim())
-        if (pageId.length() &gt; 200)
-          pageId = pageId.substring(0, 200)
-        def mediaSpaceReference = mediaReference.getLastSpaceReference()
-        def defaultName = services.model.getEntityReference(org.xwiki.model.EntityType.DOCUMENT, 'default').getName()
-        def feedSpaceReference = services.model.createSpaceReference(FACTCHECKS_SPACE, mediaSpaceReference)
-        def factCheckSpaceReference = services.model.createSpaceReference(pageId, feedSpaceReference)
-        def factCheckReference = services.model.resolveDocument(defaultName, factCheckSpaceReference)
-        if (!xwiki.exists(factCheckReference)) {
-          def page = xwiki.getDocument(factCheckReference)
-          page.setTitle(title)
-
-          def object = page.newObject('XWiki.DeFacto.FactCheck.FactCheckClass')
-
-          if (enclosure != null) {
-            if (enclosureType != null &amp;&amp; enclosureType.startsWith('image')) {
-              def fileName = enclosure;
-              if (enclosure.startsWith('http')) {
-                def bytes = getBytes(enclosure, username, password);
-                if (bytes != null) {
-                  def bais = new ByteArrayInputStream(bytes);
-                  def idx = enclosure.lastIndexOf('/');
-                  fileName = enclosure.substring(idx+1);
-                  if (fileName.length() &gt; 200) {
-                    fileName = fileName.substring(0, 200);
-                  }
-                  page.addAttachment(fileName, bais);
-                } else {
-                  out.println("No file found at " + enclosure)
-                }
-              }
-              object.set('headerImage', fileName);
-            } else if (enclosureType != null &amp;&amp; enclosureType.startsWith('audio')) {
-              object.set('headerAudio', enclosure);
-            }
-          }
-
-          if (author != null) {
-            object.set('authors', author)
-          }
-
-          if (link != null) {
-            object.set('link', link)
-          }
-
-          if (guid != null) {
-            object.set('guid', guid)
-          }
-
-          if (publishedDate != null) {
-            // Weird storage issue when using field name "publishedDate"
-            object.set('pdate', publishedDate)
-          }
-
-          object.set('mediaTopics', mediaTopics.toString().trim())
-          object.set('locations', locations.toString().trim())
-          object.set('categories', tags.toString().trim())
-          object.set('media', media)
-
-          // "content" is either the description, or the full content. In case there is full content, we extract the chapeau as the first paragraph
-          def description = it.description?.value;
-          def claimReviewData = null
-          def claimReviewJson = null
-          def foreignMarkup = it.getForeignMarkup();
-
-          def contents = it.contents;
-          def content = "";
-          if (contents != null &amp;&amp; contents.size() &gt; 0) {
-            content = contents.get(0).value;
-          }
-
-          foreignMarkup.each{ foreignElement -&gt;
-            def namespace = foreignElement.getNamespace()
-            def namespaceURI = null
-            if (namespace != null) {
-              namespaceURI = namespace.getURI()
-            }
-
-            if ('enclosed'.equals(foreignElement.name)) {
-              // Maybe not needed anymore: was used initially (by mistake?) by AFP Factuel for the main content
-              content = foreignElement.getText()
-            } else if ('review'.equals(foreignElement.name)) {
-              claimReviewJson = foreignElement.getText().trim()
-              def jsonSlurper = new JsonSlurper()
-              claimReviewData = jsonSlurper.parseText(claimReviewJson)
-            } else if ('content'.equals(foreignElement.name) &amp;&amp; MEDIA_RSS.equals(namespaceURI)) {
-              maybeExtractEnclosureMetadataFromMediaContentNode(enclosure, foreignElement, namespace, object);
-            } else if ('group'.equals(foreignElement.name) &amp;&amp; MEDIA_RSS.equals(namespaceURI)) {
-              foreignElement.getChildren().each { child -&gt;
-                maybeExtractEnclosureMetadataFromMediaContentNode(enclosure, child, namespace, object);
-              }
-            }
-          }
-
-          // Turn all script tags, iframes, etc. into div so that they are preserved in wiki syntax
-          // Do not keep scripts (Twitter API script is loaded only if consent is given)
-          def transformedContent = content.replaceAll('&lt;script[^&gt;]*src="https://platform.twitter.com/widgets.js"[^&gt;]*&gt;&lt;/script&gt;', '')
-          // Keep other scripts for now
-          transformedContent = transformedContent.replaceAll('&lt;script', '&lt;div data-tag="script"')
-          transformedContent = transformedContent.replaceAll('&lt;/script&gt;', '&lt;/div&gt;')
-
-          // FTVI: remove iframe Twitter trackers and replace iframe tweet by "div class='twitter-tweet'" with URL to tweet
-          // Might be removed since it seems FTVI tweets are now properly represented as blockquote class="twitter-tweet" instead
-          transformedContent = transformedContent.replaceAll('&lt;iframe[^&gt;]*title="Twitter settings iframe"[^&gt;]*&gt;&lt;/iframe&gt;', '')
-          transformedContent = transformedContent.replaceAll('&lt;iframe[^&gt;]*title="Twitter analytics iframe"[^&gt;]*&gt;&lt;/iframe&gt;', '')
-          // FTVI tweets
-          // NB: only the tweet ID matters, not the Twitter user see https://www.bram.us/2017/11/22/accessing-a-tweet-using-only-its-id-and-without-the-twitter-api/
-          transformedContent = transformedContent.replaceAll('&lt;iframe[^&gt;]*data-tweet-id="([^"]*)"[^&gt;]*&gt;&lt;/iframe&gt;', '&lt;div data-tag="tweet" data-tweet-id="$1"&gt;$1&lt;/div&gt;')
-
-          transformedContent = transformedContent.replaceAll('&lt;iframe', '&lt;div data-tag="iframe"')
-          transformedContent = transformedContent.replaceAll('&lt;/iframe&gt;', '&lt;/div&gt;')
-
-          // This is needed to keep the "figure" elements attributes
-          transformedContent = transformedContent.replaceAll('&lt;figure', '&lt;div data-tag="figure"')
-          transformedContent = transformedContent.replaceAll('&lt;/figure&gt;', '&lt;/div&gt;')
-          transformedContent = transformedContent.replaceAll('&lt;figcaption', '&lt;div data-tag="figcaption"')
-          transformedContent = transformedContent.replaceAll('&lt;/figcaption&gt;', '&lt;/div&gt;')
-
-          // This is needed to process quotes correctly because the quote macro does not support wiki syntax
-          transformedContent = transformedContent.replaceAll('&lt;blockquote', '&lt;div data-tag="blockquote"')
-          transformedContent = transformedContent.replaceAll('&lt;/blockquote&gt;', '&lt;/div&gt;')
-          transformedContent = transformedContent.replaceAll('&lt;cite', '&lt;div data-tag="cite"')
-          transformedContent = transformedContent.replaceAll('&lt;/cite&gt;', '&lt;/div&gt;')
-
-          def xdom = services.rendering.parse(transformedContent, 'html/4.01')
-          if (xdom != null) {
-            def blocks = xdom.getBlocks(new AnyBlockMatcher(), Block.Axes.DESCENDANT)
-            for (Block block : blocks) {
-              def dataTagValue = block.getParameter('data-tag')
-              if (dataTagValue != null) {
-                def src = block.getParameter('src');
-                if (src != null &amp;&amp; src.indexOf('youtube') &gt; 0) {
-                  def blockParameters = new HashMap();
-                  blockParameters.put('url', src);
-                  def videoBlock = new MacroBlock('video', blockParameters, true);
-                  block.getParent().replaceChild(videoBlock, block);
-                } else {
-                  // Special case of the blockquote macro: we replace it with a div with a style because the quote macro does
-                  // not support wiki syntax
-                  if (dataTagValue.equals("blockquote")) {
-                    def clazz = block.getParameter('class');
-                    // AFP and FTVI tweets are represented as &lt;blockquote class="twitter-tweet"&gt;
-                    if ("twitter-tweet".equals(clazz)) {
-                      def blockQuoteContent = services.rendering.render(block, 'plain/1.0');
-                      def links = block.getBlocks(new ClassBlockMatcher(LinkBlock.class), Block.Axes.DESCENDANT)
-                      // The link to the tweet is the last one
-                      if (links.size() &gt; 0) {
-                        def tweetLink = links.get(links.size() - 1);
-                        def url = tweetLink.getReference().getReference();
-                        def parameters = new HashMap();
-                        //def url = "https://twitter.com/user/status/${tweetId}";
-                        parameters.put('url', url.toString());
-                        def macroBlock = new MacroBlock('tweet', parameters, blockQuoteContent, false);
-                        block.getParent().replaceChild(macroBlock, block);
-                      }
-                    } else {
-                      def parameters = new HashMap();
-                      parameters.put("class", "defacto-fact-check-quote")
-                      def groupBlock = new GroupBlock(block.getChildren(), parameters);
-                      block.getParent().replaceChild(groupBlock, block);
-                    }
-                  } else if (dataTagValue.equals("cite")) {
-                    def parameters = new HashMap();
-                    def clazz = block.getParameters().get('class');
-                    if (clazz != null) {
-                      parameters.put('class', clazz + ' defacto-fact-check-quote-cite');
-                    } else {
-                      parameters.put('class', 'defacto-fact-check-quote-cite');
-                    }
-                    def groupBlock = new GroupBlock(block.getChildren(), parameters);
-                    block.getParent().replaceChild(groupBlock, block);
-                  } else if (dataTagValue.equals("tweet")) {
-                    // These are iframe tweets: the code may be removed, see comment above about FTVI tweets as iframes
-                    def tweetId = block.getParameter('data-tweet-id');
-                    def parameters = new HashMap();
-                    def url = "https://twitter.com/user/status/${tweetId}";
-                    parameters.put('url', url.toString());
-                    def macroBlock = new MacroBlock('tweet', parameters, url.toString(), false);
-                    block.getParent().replaceChild(macroBlock, block);
-                  } else if (dataTagValue != 'figure' &amp;&amp; dataTagValue != 'figcaption') {
-                    // We exclude the figure and figcaption tags because they are processed separately (see below)
-                    // Using xhtml/1.0 there otherwise some comments characters get added when serializing it seems: /*~/*~
-                    def blockHtml = services.rendering.render(block, 'xhtml/1.0');
-                    blockHtml = blockHtml.replaceAll("&lt;div([^&gt;]*)data-tag=\"$dataTagValue\"", "&lt;$dataTagValue\$1")
-                    def idx = blockHtml.lastIndexOf('&lt;/div&gt;');
-                    blockHtml = blockHtml.substring(0, idx);
-                    blockHtml += "&lt;/$dataTagValue&gt;";
-                    def blockParameters = new HashMap();
-                    blockParameters.put('clean', 'false');
-                    def macroBlock = new MacroBlock('html', blockParameters, blockHtml, false);
-                    block.getParent().replaceChild(macroBlock, block);
-                  }
-                }
-              }
-            }
-
-            /** Chapeau */
-            // For now we process Factuel separately because the description contains more than the chapeau
-            if (description != null &amp;&amp; mediaShortName != 'Factuel') {
-              def chapeauXdom = services.rendering.parse('&lt;div&gt;' + description.trim() + '&lt;/div&gt;', 'html/4.01')
-              object.set('chapeau', services.rendering.render(chapeauXdom, 'xwiki/2.1'));
-            } else if (mediaShortName == 'Factuel') {
-              // Extract first h2 block and turn it into the fact-check chapeau
-              def headerBlocks = xdom.getBlocks(new ClassBlockMatcher(HeaderBlock.class), Block.Axes.DESCENDANT)
-              if (headerBlocks.size() &gt; 0) {
-                def firstHeaderBlock = headerBlocks.get(0)
-                def chapeau = services.rendering.render(firstHeaderBlock, 'xwiki/2.1');
-                // Factuel: the first paragraph heading can be level 1, 2 or 3
-                // TODO: use regex
-                chapeau = chapeau.replaceAll('^= ', '')
-                chapeau = chapeau.replaceAll(' =$', '')
-                chapeau = chapeau.replaceAll('^== ', '')
-                chapeau = chapeau.replaceAll(' ==$', '')
-                chapeau = chapeau.replaceAll('^=== ', '')
-                chapeau = chapeau.replaceAll(' ===$', '')
-                firstHeaderBlock.getParent().removeBlock(firstHeaderBlock);
-                chapeau = chapeau.replace('(% itemprop="leadparagraph" %)', '');
-                chapeau = chapeau.replaceAll('==', '').trim();
-                object.set('chapeau', chapeau.trim());
-              }
-            }
-
-            // Import images
-            // Import AFP Factuel images, which are wrapped in a &lt;figure class="image"&gt;&lt;/figure&gt;
-            if (transformedContent.indexOf('data-tag="figure"') &gt;= 0) {
-              // This is for the new format used by Factuel which includes "figure" elements while previously using
-              // plain images.
-              def figureImageBlocks = xdom.getBlocks(new AnyBlockMatcher(), Block.Axes.DESCENDANT)
-              for (Block block : figureImageBlocks) {
-                def tag = block.getParameter('data-tag');
-                //out.println("* Block: $block $cssClass")
-                if (tag != null &amp;&amp; tag.equals("figure")) {
-                  //out.println("* Block: $block")
-                  def imageBlock = block.getFirstBlock(new ClassBlockMatcher(ImageBlock.class), Block.Axes.DESCENDANT);
-                  String imageReference = imageBlock.getReference().getReference();
-                  def bytes = getBytes(imageReference, username, password);
-                  //String caption = "";
-                  //String credit = "";
-                  def figCaptionInnerHtml = "";
-                  if (bytes != null) {
-                    def bais = new ByteArrayInputStream(bytes);
-                    def idx = imageReference.lastIndexOf('/');
-                    def fileName = imageReference.substring(idx+1);
-                    if (fileName.length() &gt; 200) {
-                      fileName = fileName.substring(0, 200);
-                    }
-                    page.addAttachment(fileName, bais);
-                    def children = block.getChildren();
-                    for (Block child: children) {
-                      tag = child.getParameter('data-tag');
-                      if (tag != null &amp;&amp; tag.equals('figcaption')) {
-                        figCaptionInnerHtml = services.rendering.render(child, 'xwiki/2.1')
-                        // TODO: keep only the inner part: remove block with 'data-tag="figcaption"'
-                        /*def info = child.getChildren();
-                        for (Block cinfo: info) {
-                          String itemPropValue = cinfo.getParameter("itemprop");
-                          //out.println("** $cinfo " + itemPropValue);
-                          if (itemPropValue == 'caption') {
-                            caption = services.rendering.render(cinfo, 'xwiki/2.1')
-                          } else if (itemPropValue == 'credit') {
-                            credit = services.rendering.render(cinfo, 'xwiki/2.1')
-                          }
-                        }*/
-                      }
-                    }
-                    // TODO: factorize code
-                    def ref = new ResourceReference(fileName, ResourceType.ATTACHMENT);
-                    def newImageBlock = new ImageBlock(ref, false);
-                    // TODO: check which rendering syntax should be used
-                    def imageHtml = services.rendering.render(newImageBlock, 'xwiki/2.1')
-                    def blockParameters = new HashMap();
-                    //out.println("* New image block: $newImageBlock $imageHtml")
-                    def figCaptionBlock = new MacroBlock('figureCaption', blockParameters, figCaptionInnerHtml, false);
-                    def figCaptionHtml = services.rendering.render(figCaptionBlock, 'xwiki/2.1')
-                    // TODO: we don't want the image to be wrapped into a paragraph
-                    def macroBlock = new MacroBlock('figure', blockParameters, imageHtml + '\n\n' + figCaptionHtml, false);
-                    block.getParent().replaceChild(macroBlock, block);
-                  } else {
-                    out.println("No image found at " + imageReference)
-                  }
-                }
-              }
-            } else {
-              // TODO: we should check that each image has not been imported yet (as header image, or previously in the content)
-              def imageBlocks = xdom.getBlocks(new ClassBlockMatcher(ImageBlock.class), Block.Axes.DESCENDANT)
-              for (ImageBlock imageBlock : imageBlocks) {
-                String imageReference = imageBlock.getReference().getReference();
-                def bytes = getBytes(imageReference, username, password);
-                if (bytes != null) {
-                  def bais = new ByteArrayInputStream(bytes);
-                  def idx = imageReference.lastIndexOf('/');
-                  def fileName = imageReference.substring(idx+1);
-                  if (fileName.length() &gt; 200) {
-                    fileName = fileName.substring(0, 200);
-                  }
-                  page.addAttachment(fileName, bais);
-                  def ref = new ResourceReference(fileName, ResourceType.ATTACHMENT);
-                  def newImageBlock = new ImageBlock(ref, false);
-                  imageBlock.getParent().replaceChild(newImageBlock, imageBlock);
-                } else {
-                  out.println("No image found at " + imageReference)
-                }
-              }
-            }
-
-            def factCheckBody = services.rendering.render(xdom, 'xwiki/2.1');
-            // Replace all relative links by absolute ones
-            // We consider that relative links always appear as "&gt;&gt;path:/"
-            factCheckBody = factCheckBody.replaceAll('&gt;&gt;path:/', "&gt;&gt;url:$mediaHome")
-            page.setContent(factCheckBody);
-
-          } else {
-            // TODO: print errors in real log
-            out.println("null xdom for: $title")
-          }
-          // TODO: use JTidy or another library to format the HTML
-          // TODO: store the description and the enclosed content separately
-          content = content.replaceAll('&lt;h2', '\n\n&lt;h2')
-          content = content.replaceAll('&lt;/h2&gt;', '\n&lt;/h2&gt;')
-          content = content.replaceAll('&lt;h3', '\n\n&lt;h3')
-          content = content.replaceAll('&lt;/h3&gt;', '\n&lt;/h3&gt;')
-          content = content.replaceAll('&lt;div', '\n\n&lt;div')
-          content = content.replaceAll('&lt;/div&gt;', '\n&lt;/div&gt;')
-          content = content.replaceAll('&lt;p', '\n\n&lt;p')
-          content = content.replaceAll('&lt;/p&gt;', '\n&lt;/p&gt;')
-          object.set('contentHtml', content.trim())
-          object.set('published', 0)
-
-          // Also add a ClaimReview object
-          def claimReview = page.newObject('XWiki.DeFacto.Review.ClaimReviewClass')
-          if (claimReviewData != null) {
-            // In some cases the ClaimReview is a list. For now we use only the first item in that case.
-            if (claimReviewData instanceof List &amp;&amp; claimReviewData.size() &gt; 0) {
-              claimReviewData = claimReviewData.get(0);
-            }
-            claimReview.set('claimReviewed', claimReviewData.claimReviewed)
-            def itemReviewed = claimReviewData.itemReviewed
-            claimReview.set('itemReviewedAuthorName', itemReviewed?.author?.name)
-            if (itemReviewed?.author != null) {
-              def type = itemReviewed.author.get('@type')
-              if (type != null) {
-                // Workaround for an issue with Factuel ClaimReview JSON
-                if (type == "Personne") {
-                  type = "Person"
-                  claimReviewJson = claimReviewJson.replace('"@type":"Personne"', '"@type":"Person"')
-                }
-                claimReview.set('itemReviewedAuthorType', type)
-              }
-            }
-            claimReview.set('itemReviewedAuthorUrl', itemReviewed?.author?.url)
-            claimReview.set('itemReviewedAppearanceUrl', itemReviewed?.appearance)
-            if (itemReviewed?.datePublished != null) {
-              def formatter = xwiki.jodatime.getDateTimeFormatterForPattern('yyyy-MM-dd')
-              def date = formatter.parseDateTime(itemReviewed.datePublished).toDate()
-              claimReview.set('itemReviewedDatePublished', date)
-            }
-            claimReview.set('reviewRatingValue', claimReviewData.reviewRating?.ratingValue)
-            claimReview.set('reviewRatingAlternateName', claimReviewData.reviewRating?.alternateName)
-            claimReview.set('json', JsonOutput.prettyPrint(claimReviewJson))
-          }
-
-          page.setHidden(true)
-          if (request.debug == null) {
-            page.save()
-          } else {
-            out.println("\n\n{{code language='html'}}\n\n\n" + page.getContent() + "\n\n\n{{/code}}\n\n")
-          }
-          newEntriesCount++
-        }
-      }
-    }
-    if (media != null &amp;&amp; request.debug == null) {
-      response.sendRedirect(xwiki.getURL(media, 'view', "count=$newEntriesCount"))
-    }
-  }
-}
-
-{{/groovy}}</content>
+{{code language="none"}}
+$!entry.content
+{{/code}}
+    #end
+  #else
+    $response.sendRedirect($xwiki.getURL($request.media, 'view', "count=$result.count"))
+  #end
+#end
+{{/velocity}}</content>
   <object>
     <name>XWiki.DeFacto.FactCheck.RssFeedImporter</name>
     <number>0</number>
-    <className>XWiki.RequiredRightClass</className>
-    <guid>40b3be55-19b1-47a4-92c2-f8a35fe9c984</guid>
+    <className>XWiki.XWikiRights</className>
+    <guid>fc3b34ec-4307-4f54-945c-770000ebaac8</guid>
     <class>
-      <name>XWiki.RequiredRightClass</name>
+      <name>XWiki.XWikiRights</name>
       <customClass/>
       <customMapping/>
       <defaultViewSheet/>
@@ -536,29 +57,156 @@ if (request.action == 'import' &amp;&amp; request.media != null &amp;&amp; servi
       <defaultWeb/>
       <nameField/>
       <validationScript/>
-      <level>
+      <allow>
+        <defaultValue>1</defaultValue>
+        <disabled>0</disabled>
+        <displayFormType>select</displayFormType>
+        <displayType>allow</displayType>
+        <name>allow</name>
+        <number>4</number>
+        <prettyName>Allow/Deny</prettyName>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.BooleanClass</classType>
+      </allow>
+      <groups>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <multiSelect>1</multiSelect>
+        <name>groups</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>Groups</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <size>5</size>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.GroupsClass</classType>
+      </groups>
+      <levels>
         <cache>0</cache>
         <disabled>0</disabled>
         <displayType>select</displayType>
-        <multiSelect>0</multiSelect>
-        <name>level</name>
-        <number>1</number>
-        <picker>0</picker>
-        <prettyName>level</prettyName>
+        <multiSelect>1</multiSelect>
+        <name>levels</name>
+        <number>2</number>
+        <prettyName>Levels</prettyName>
         <relationalStorage>0</relationalStorage>
         <separator> </separator>
-        <separators> ,|</separators>
-        <size>1</size>
-        <sort>none</sort>
+        <size>3</size>
         <unmodifiable>0</unmodifiable>
-        <validationMessage/>
-        <validationRegExp/>
-        <values>edit|programming</values>
-        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
-      </level>
+        <classType>com.xpn.xwiki.objects.classes.LevelsClass</classType>
+      </levels>
+      <users>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <multiSelect>1</multiSelect>
+        <name>users</name>
+        <number>3</number>
+        <picker>1</picker>
+        <prettyName>Users</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <size>5</size>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.UsersClass</classType>
+      </users>
     </class>
     <property>
-      <level>programming</level>
+      <allow>1</allow>
+    </property>
+    <property>
+      <groups>XWiki.XWikiAllGroup</groups>
+    </property>
+    <property>
+      <levels>view</levels>
+    </property>
+    <property>
+      <users/>
+    </property>
+  </object>
+  <object>
+    <name>XWiki.DeFacto.FactCheck.RssFeedImporter</name>
+    <number>1</number>
+    <className>XWiki.XWikiRights</className>
+    <guid>5c21dc11-4056-440e-a14d-3926aa3ed7c6</guid>
+    <class>
+      <name>XWiki.XWikiRights</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <allow>
+        <defaultValue>1</defaultValue>
+        <disabled>0</disabled>
+        <displayFormType>select</displayFormType>
+        <displayType>allow</displayType>
+        <name>allow</name>
+        <number>4</number>
+        <prettyName>Allow/Deny</prettyName>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.BooleanClass</classType>
+      </allow>
+      <groups>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <multiSelect>1</multiSelect>
+        <name>groups</name>
+        <number>1</number>
+        <picker>1</picker>
+        <prettyName>Groups</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <size>5</size>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.GroupsClass</classType>
+      </groups>
+      <levels>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>select</displayType>
+        <multiSelect>1</multiSelect>
+        <name>levels</name>
+        <number>2</number>
+        <prettyName>Levels</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <size>3</size>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.LevelsClass</classType>
+      </levels>
+      <users>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>input</displayType>
+        <multiSelect>1</multiSelect>
+        <name>users</name>
+        <number>3</number>
+        <picker>1</picker>
+        <prettyName>Users</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <size>5</size>
+        <unmodifiable>0</unmodifiable>
+        <classType>com.xpn.xwiki.objects.classes.UsersClass</classType>
+      </users>
+    </class>
+    <property>
+      <allow>1</allow>
+    </property>
+    <property>
+      <groups>XWiki.ConsortiumGroup</groups>
+    </property>
+    <property>
+      <levels>view</levels>
+    </property>
+    <property>
+      <users/>
     </property>
   </object>
 </xwikidoc>
