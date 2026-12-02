@@ -112,7 +112,7 @@ A URL enriched today may return nothing next month if the post is deleted, so a 
 
 - `defcomp get-history --repo <git repo> --relative-file-name data/enriched-urls.json --output <dir>` writes every committed version of the file as `<date>_<commit>.json`.
 - `defcomp add --output <dir> <file>` copies a single version into the same folder, prefixed with its modification date.
-- `defcomp flatten -d <dir> -o <out>` flattens each version with `defacto-enrichment`'s `flatten`, then upserts the rows into SQLite tables keyed like the records above, with `COALESCE(excluded.col, col)`: a new non-empty value replaces the stored one, and an empty value keeps it. Read the second item under Known issues before relying on its output.
+- `defcomp flatten -d <dir> -o <out>` flattens each version with `defacto-enrichment`'s `flatten`, then upserts the rows into SQLite tables keyed like the records above, with `COALESCE(excluded.col, col)`: a new non-empty value replaces the stored one, and an empty value keeps it.
 
 ### 3. Monitoring and tests
 
@@ -135,16 +135,3 @@ graph TD
 3. **Display.** `FactCheckSheet` reads the stored ClaimReview JSON, and for each appearance that has interaction statistics shows its URL, its text and its counts on the fact-check page.
 
 Since the enriched appearances live inside `ClaimReviewClass.json`, the next export carries them back to the enrichment. That is why `rebuild` updates appearances in place rather than adding a separate structure.
-
-## Known issues
-
-Each item below was checked against the code.
-
-1. **Fact-check statistics do not survive a round trip.** `EnrichmentScript` writes them to `FactCheckClass.interactionStatistic`, but `Export` reads `object.getValue('locations')` to fill `interactionStatistic`. A stored value is therefore never exported again. Appearance statistics are not affected, since they travel inside the ClaimReview JSON. Check: `grep -n "getValue('locations')" Export.xml` in the platform.
-2. **`defcomp flatten` outputs only the last version.** `combine_files` renames the temporary CSVs, which hold the last file it flattened, instead of exporting the coalesced SQLite tables, and `Compiler.export` is an empty stub. The merging the tool exists for is computed and then discarded.
-3. **Hashtags are lost on rebuild.** `Appearance.to_json` writes the key `defacto:Hashtasg`, while `from_json` reads `defacto:Hashtags`.
-4. **Wrong creator fields on rebuild.** In `Appearance.to_json`, the creator's `identifier` is taken from the post's `identifier` and the creator's `url` from the post's `exact_url`, instead of `creator_identifier` and `creator_url`.
-5. **The `.xml` input cannot be flattened.** `rss2json` produces items with only `id` and `claim-review`, which fail `verify_data`'s required keys (`url`, `isBasedOnUrl`, `datePublished`, `claimReviews`).
-6. **Conflicting `minall` pins.** `compile-rss/setup.py` requires `minall` at `v0.0.12` and also `defacto-enrichment`, which requires `minall` at `0.2.6`. pip cannot satisfy both.
-7. **`EnrichmentScript` is single-use.** The attachment name (`data-scpo-medialab-2024-05-19_014813.json`) is hardcoded, and only the first 2000 items are processed. Each new delivery needs a code edit.
-8. **Facebook collection depends on a closed API.** Facebook post metadata comes from CrowdTangle, which Meta shut down in August 2024, after this repository's last functional commit (July 2024). Facebook appearances now only get Buzzsumo's share counts, if anything.
