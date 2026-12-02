@@ -17,15 +17,17 @@
  * Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
  * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
  */
-package com.xwiki.projects.defacto.platform.rss.internal;
+package com.xwiki.projects.defacto.platform.rss.core.internal;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.rometools.rome.feed.synd.SyndCategory;
 
 /**
  * Sorts the categories of a feed item by prefix: {@code Media topic/...}, {@code Location/...}, and {@code Tags/...}
- * or anything else as a tag. The {@code domain} attribute is ignored.
+ * or anything else as a tag. The {@code domain} attribute is ignored. The prefixes are a convention of the DE FACTO
+ * pivot format, which the partner media follow in their feeds.
  *
  * @version $Id$
  */
@@ -37,11 +39,11 @@ public class EntryCategories
 
     private static final String TAGS = "Tags/";
 
-    private final StringBuilder mediaTopics = new StringBuilder();
+    private final List<String> mediaTopics = new ArrayList<>();
 
-    private final StringBuilder locations = new StringBuilder();
+    private final List<String> locations = new ArrayList<>();
 
-    private final StringBuilder tags = new StringBuilder();
+    private final List<String> tags = new ArrayList<>();
 
     /**
      * @param categories the item's categories, may be {@code null}
@@ -61,37 +63,37 @@ public class EntryCategories
             return;
         }
         if (name.startsWith(MEDIA_TOPIC)) {
-            this.mediaTopics.append(name.substring(MEDIA_TOPIC.length())).append('\n');
+            this.mediaTopics.add(name.substring(MEDIA_TOPIC.length()));
         } else if (name.startsWith(LOCATION)) {
-            this.locations.append(name.substring(LOCATION.length())).append('\n');
+            this.locations.add(name.substring(LOCATION.length()));
         } else if (name.startsWith(TAGS)) {
-            this.tags.append(name.substring(TAGS.length())).append('\n');
+            this.tags.add(name.substring(TAGS.length()));
         } else {
-            this.tags.append(name).append('\n');
+            this.tags.add(name);
         }
     }
 
     /**
-     * @return the media topics, one per line
+     * @return the media topics, in feed order
      */
-    public String getMediaTopics()
+    public List<String> getMediaTopics()
     {
-        return this.mediaTopics.toString().trim();
+        return this.mediaTopics;
     }
 
     /**
-     * @return the locations, one per line
+     * @return the locations, in feed order
      */
-    public String getLocations()
+    public List<String> getLocations()
     {
-        return this.locations.toString().trim();
+        return this.locations;
     }
 
     /**
-     * @return the tags, one per line
+     * @return the tags, in feed order
      */
-    public String getTags()
+    public List<String> getTags()
     {
-        return this.tags.toString().trim();
+        return this.tags;
     }
 }

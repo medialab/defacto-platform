@@ -17,7 +17,7 @@
  * Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
  * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
  */
-package com.xwiki.projects.defacto.platform.rss.internal;
+package com.xwiki.projects.defacto.platform.rss.core.internal;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -32,37 +32,46 @@ import com.rometools.rome.feed.synd.SyndEntry;
 import com.rometools.rome.io.FeedException;
 import com.rometools.rome.io.SyndFeedInput;
 import com.rometools.rome.io.XmlReader;
-import com.xwiki.projects.defacto.platform.rss.RssFeedImportException;
+import com.xwiki.projects.defacto.platform.rss.core.FactCheckFeedReader;
+import com.xwiki.projects.defacto.platform.rss.core.FeedReadException;
+import com.xwiki.projects.defacto.platform.rss.core.FeedRecord;
+import com.xwiki.projects.defacto.platform.rss.core.FeedSource;
+import com.xwiki.projects.defacto.platform.rss.core.ImageStore;
 
 /**
- * Fetches a media's feed and parses it with ROME.
+ * Fetches a feed and parses it with ROME, then converts its items with {@link FeedEntryMapper}.
  * <p>
  * The feed is decoded by ROME's {@link XmlReader}, which takes the encoding from the byte order mark, the
  * {@code Content-Type} header and the XML declaration, and ROME's parser does not load DTDs.
  *
  * @version $Id$
  */
-@Component(roles = FeedReader.class)
+@Component
 @Singleton
-public class FeedReader
+public class DefaultFactCheckFeedReader implements FactCheckFeedReader
 {
     @Inject
     private FeedHttpClient httpClient;
 
-    /**
-     * @param media the media
-     * @return the feed's items, in feed order
-     * @throws RssFeedImportException when the feed cannot be fetched or parsed
-     */
-    public List<SyndEntry> readEntries(MediaFeed media) throws RssFeedImportException
+    @Inject
+    private FeedEntryMapper entryMapper;
+
+    @Override
+    public List<SyndEntry> readEntries(FeedSource source) throws FeedReadException
     {
         try {
             FeedHttpClient.HttpBody body =
-                this.httpClient.get(media.getFeedUrl(), FeedHttpClient.FEED_ACCEPT, media.getCredentials());
+                this.httpClient.get(source.getFeedUrl(), FeedHttpClient.FEED_ACCEPT, source.getCredentials());
             XmlReader reader = new XmlReader(new ByteArrayInputStream(body.getBytes()), body.getContentType(), true);
             return new SyndFeedInput().build(reader).getEntries();
         } catch (IOException | FeedException | IllegalArgumentException e) {
-            throw new RssFeedImportException(String.format("Failed to read the feed [%s]", media.getFeedUrl()), e);
+            throw new FeedReadException(String.format("Failed to read the feed [%s]", source.getFeedUrl()), e);
         }
+    }
+
+    @Override
+    public FeedRecord readRecord(SyndEntry entry, FeedSource source, ImageStore images)
+    {
+        return this.entryMapper.map(entry, source, images);
     }
 }

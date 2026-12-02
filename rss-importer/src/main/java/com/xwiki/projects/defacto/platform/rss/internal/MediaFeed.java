@@ -21,6 +21,9 @@ package com.xwiki.projects.defacto.platform.rss.internal;
 
 import org.xwiki.model.reference.DocumentReference;
 
+import com.xwiki.projects.defacto.platform.rss.core.FeedCredentials;
+import com.xwiki.projects.defacto.platform.rss.core.FeedSource;
+
 /**
  * What the import of one media's feed needs to know about the media.
  *
@@ -32,6 +35,16 @@ public class MediaFeed
      * Factuel repeats its lead paragraph as the first paragraph of the body.
      */
     private static final String FACTUEL = "Factuel";
+
+    /**
+     * The CSS class of the quotes, which DE FACTO's skin styles.
+     */
+    private static final String QUOTE_CLASS = "defacto-fact-check-quote";
+
+    /**
+     * The CSS class of the quote sources, which DE FACTO's skin styles.
+     */
+    private static final String CITE_CLASS = "defacto-fact-check-quote-cite";
 
     private final DocumentReference reference;
 
@@ -107,5 +120,17 @@ public class MediaFeed
     public boolean isFactuel()
     {
         return FACTUEL.equals(this.reference.getLastSpaceReference().getName());
+    }
+
+    /**
+     * The partner media are known publishers, so their HTML is trusted: their embeds ({@code script},
+     * {@code iframe}) are kept as raw HTML.
+     *
+     * @return the feed to read, with how DE FACTO converts its items
+     */
+    public FeedSource getSource()
+    {
+        return new FeedSource(this.feedUrl).setCredentials(this.credentials).setSiteUrl(this.siteUrl)
+            .setRemoveFirstParagraph(isFactuel()).setTrustedHtml(true).setQuoteClasses(QUOTE_CLASS, CITE_CLASS);
     }
 }

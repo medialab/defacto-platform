@@ -14,10 +14,15 @@
   <description>Imports the fact-checks published in the RSS feeds of the DE FACTO partner media as wiki pages.</description>
   <properties>
     <xwiki.extension.name>DE FACTO RSS Feed Importer</xwiki.extension.name>
-    <!-- Achieved coverage; the uncovered code is mostly I/O failure paths (redirect limits, download errors). -->
+    <!-- Achieved coverage; the uncovered code is mostly failure paths (unreadable media pages, failed renders). -->
     <xwiki.jacoco.instructionRatio>0.86</xwiki.jacoco.instructionRatio>
   </properties>
   <dependencies>
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>xwiki-defacto-platform-rss-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
     <dependency>
       <groupId>org.xwiki.platform</groupId>
       <artifactId>xwiki-platform-oldcore</artifactId>
@@ -43,19 +48,9 @@
       <artifactId>xwiki-rendering-api</artifactId>
       <version>${rendering.version}</version>
     </dependency>
-    <!-- The partner feeds' HTML is parsed with the html/4.01 parser, which is not part of the core. -->
-    <dependency>
-      <groupId>org.xwiki.rendering</groupId>
-      <artifactId>xwiki-rendering-syntax-html</artifactId>
-      <version>${rendering.version}</version>
-    </dependency>
     <dependency>
       <groupId>com.rometools</groupId>
       <artifactId>rome</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>com.fasterxml.jackson.core</groupId>
-      <artifactId>jackson-databind</artifactId>
     </dependency>
     <!-- Test dependencies -->
     <dependency>
@@ -69,24 +64,6 @@
       <artifactId>xwiki-platform-test-oldcore</artifactId>
       <version>${platform.version}</version>
       <type>pom</type>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.xwiki.rendering</groupId>
-      <artifactId>xwiki-rendering-syntax-xwiki21</artifactId>
-      <version>${rendering.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.xwiki.rendering</groupId>
-      <artifactId>xwiki-rendering-syntax-xhtml</artifactId>
-      <version>${rendering.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.xwiki.rendering</groupId>
-      <artifactId>xwiki-rendering-syntax-plain</artifactId>
-      <version>${rendering.version}</version>
       <scope>test</scope>
     </dependency>
   </dependencies>

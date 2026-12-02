@@ -1,0 +1,8 @@
+com.xwiki.projects.defacto.platform.rss.core.internal.ClaimReviewMapper
+com.xwiki.projects.defacto.platform.rss.core.internal.DefaultFactCheckFeedReader
+com.xwiki.projects.defacto.platform.rss.core.internal.FeedEntryMapper
+com.xwiki.projects.defacto.platform.rss.core.internal.FeedHttpClient
+com.xwiki.projects.defacto.platform.rss.core.internal.FigureImporter
+com.xwiki.projects.defacto.platform.rss.core.internal.HtmlBodyConverter
+com.xwiki.projects.defacto.platform.rss.core.internal.PlaceholderReplacer
+com.xwiki.projects.defacto.platform.rss.core.internal.RenderingHelper

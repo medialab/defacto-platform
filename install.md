@@ -21,7 +21,7 @@ Install the following extensions:
 * OpenCSV: com.opencsv:opencsv version 3.10
 * Script Component
 * Social Media Share extension: https://git.xwikisas.com/xwiki-sas-cpt/defacto/application-socialmediashare
-* DE FACTO RSS Feed Importer: com.xwiki.projects.defacto.platform:xwiki-defacto-platform-rss-importer, at the version of the XAR, built from the `rss-importer` module. Importing the XAR by hand does not install it, and the media pages' import button fails without it. It needs the HTML 4.01 syntax extension above.
+* DE FACTO RSS Feed Importer: com.xwiki.projects.defacto.platform:xwiki-defacto-platform-rss-importer, at the version of the XAR, built from the `rss-importer` module, with `com.xwiki.projects.defacto.platform:xwiki-defacto-platform-rss-core` at the same version, built from the `rss-core` module. Importing the XAR by hand installs neither, and the media pages' import button fails without them. It needs the HTML 4.01 syntax extension above.
 
 Uninstall the following extensions:
 

@@ -17,10 +17,12 @@
  * Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
  * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
  */
-package com.xwiki.projects.defacto.platform.rss.internal;
+package com.xwiki.projects.defacto.platform.rss.core.internal;
+
+import org.xwiki.rendering.listener.reference.ResourceReference;
 
 /**
- * Downloads an image of the imported content and attaches it to the fact-check page.
+ * Downloads an image of the converted content and stores it.
  *
  * @version $Id$
  */
@@ -29,7 +31,8 @@ public interface ImageImporter
 {
     /**
      * @param url the image URL, as found in the content
-     * @return the name of the attachment, or {@code null} when the image could not be downloaded
+     * @return the reference replacing the image URL, or {@code null} to keep the URL, when the image could not be
+     *     downloaded or the store kept none
      */
-    String importImage(String url);
+    ResourceReference importImage(String url);
 }

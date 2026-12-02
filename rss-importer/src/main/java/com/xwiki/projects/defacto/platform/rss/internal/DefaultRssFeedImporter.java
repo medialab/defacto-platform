@@ -42,6 +42,8 @@ import com.xwiki.projects.defacto.platform.rss.ImportResult;
 import com.xwiki.projects.defacto.platform.rss.ImportedEntry;
 import com.xwiki.projects.defacto.platform.rss.RssFeedImportException;
 import com.xwiki.projects.defacto.platform.rss.RssFeedImporter;
+import com.xwiki.projects.defacto.platform.rss.core.FactCheckFeedReader;
+import com.xwiki.projects.defacto.platform.rss.core.FeedReadException;
 
 /**
  * Default {@link RssFeedImporter}: fetches the media's feed, and turns each of its first 30 items whose page does not
@@ -79,7 +81,7 @@ public class DefaultRssFeedImporter implements RssFeedImporter
     private MediaFeedLoader mediaFeedLoader;
 
     @Inject
-    private FeedReader feedReader;
+    private FactCheckFeedReader feedReader;
 
     @Inject
     private FactCheckEntryImporter entryImporter;
@@ -89,7 +91,12 @@ public class DefaultRssFeedImporter implements RssFeedImporter
     {
         XWikiContext xcontext = this.xcontextProvider.get();
         MediaFeed media = this.mediaFeedLoader.load(mediaReference);
-        List<SyndEntry> entries = this.feedReader.readEntries(media);
+        List<SyndEntry> entries;
+        try {
+            entries = this.feedReader.readEntries(media.getSource());
+        } catch (FeedReadException e) {
+            throw new RssFeedImportException(e.getMessage(), e);
+        }
         ImportResult result = new ImportResult(dryRun);
         for (SyndEntry entry : entries.subList(0, Math.min(MAX_ENTRIES, entries.size()))) {
             if (StringUtils.isBlank(entry.getTitle())) {

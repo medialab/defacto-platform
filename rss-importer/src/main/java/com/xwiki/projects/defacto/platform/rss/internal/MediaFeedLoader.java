@@ -39,6 +39,7 @@ import com.xpn.xwiki.XWikiException;
 import com.xpn.xwiki.doc.XWikiDocument;
 import com.xpn.xwiki.objects.BaseObject;
 import com.xwiki.projects.defacto.platform.rss.RssFeedImportException;
+import com.xwiki.projects.defacto.platform.rss.core.FeedCredentials;
 
 /**
  * Reads a media's feed configuration: its {@code MediaClass} object and its feed account.

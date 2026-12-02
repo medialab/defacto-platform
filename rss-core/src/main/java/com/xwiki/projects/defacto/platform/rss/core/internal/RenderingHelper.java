@@ -17,7 +17,7 @@
  * Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
  * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
  */
-package com.xwiki.projects.defacto.platform.rss.internal;
+package com.xwiki.projects.defacto.platform.rss.core.internal;
 
 import java.io.StringReader;
 
@@ -37,8 +37,8 @@ import org.xwiki.rendering.renderer.printer.DefaultWikiPrinter;
 import org.xwiki.rendering.renderer.printer.WikiPrinter;
 
 /**
- * Parses HTML and renders blocks, returning {@code null} on failure as the rendering script service does, which the
- * Groovy importer relied on.
+ * Parses HTML and renders blocks, returning {@code null} on failure, so that a fragment that cannot be converted
+ * leaves a warning rather than failing the whole item.
  * <p>
  * The parser and renderers are looked up at each call rather than injected, because the {@code html/4.01} parser is
  * an installed extension: an injected one would keep the importer from loading at all when it is missing.
@@ -102,14 +102,14 @@ public class RenderingHelper
     }
 
     /**
-     * Converts an HTML fragment, such as a lead paragraph or an image caption, to XWiki 2.1.
+     * Parses an HTML fragment, such as a lead paragraph or an image caption. The fragment is wrapped in a
+     * {@code div} before parsing, so that the XDOM is a single group whatever the fragment holds.
      *
      * @param html the HTML fragment
-     * @return the fragment in XWiki 2.1 syntax, or {@code null} on failure
+     * @return the parsed fragment, or {@code null} on failure
      */
-    public String htmlFragmentToWiki(String html)
+    public XDOM htmlFragmentToXdom(String html)
     {
-        XDOM xdom = parseHtml("<div>" + html.trim() + "</div>");
-        return xdom == null ? null : render(xdom, XWIKI_21);
+        return parseHtml("<div>" + html.trim() + "</div>");
     }
 }

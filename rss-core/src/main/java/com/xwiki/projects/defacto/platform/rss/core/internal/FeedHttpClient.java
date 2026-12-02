@@ -17,7 +17,7 @@
  * Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
  * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
  */
-package com.xwiki.projects.defacto.platform.rss.internal;
+package com.xwiki.projects.defacto.platform.rss.core.internal;
 
 import java.io.IOException;
 import java.net.URI;
@@ -30,6 +30,8 @@ import java.util.Set;
 import jakarta.inject.Singleton;
 
 import org.xwiki.component.annotation.Component;
+
+import com.xwiki.projects.defacto.platform.rss.core.FeedCredentials;
 
 /**
  * Downloads a feed or a file over HTTP, sending the feed's credentials to the feed's host only.
@@ -56,7 +58,7 @@ public class FeedHttpClient
     public static final String ANY_ACCEPT = "*/*";
 
     /**
-     * Connection and request timeout, as the Groovy importer's 50 seconds.
+     * Connection and request timeout, generous because some partner sites answer slowly.
      */
     private static final Duration TIMEOUT = Duration.ofSeconds(50);
 
@@ -137,8 +139,8 @@ public class FeedHttpClient
         try {
             uri = URI.create(url);
         } catch (IllegalArgumentException e) {
-            // Image URLs taken from the feed's HTML may hold spaces, which HttpURLConnection, used by the Groovy
-            // importer, sent as they were.
+            // Image URLs taken from the feed's HTML may hold spaces, which browsers accept: encode them rather than
+            // lose the image.
             try {
                 uri = URI.create(url.replace(" ", "%20"));
             } catch (IllegalArgumentException e2) {

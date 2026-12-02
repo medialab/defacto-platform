@@ -20,33 +20,36 @@
 package com.xwiki.projects.defacto.platform.rss.internal;
 
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Named;
 import jakarta.inject.Singleton;
 
-import org.jdom2.Element;
-import org.jdom2.Namespace;
 import org.slf4j.Logger;
 import org.xwiki.component.annotation.Component;
+import org.xwiki.rendering.block.Block;
+import org.xwiki.rendering.listener.reference.ResourceReference;
+import org.xwiki.rendering.listener.reference.ResourceType;
+import org.xwiki.rendering.renderer.BlockRenderer;
+import org.xwiki.rendering.renderer.printer.DefaultWikiPrinter;
+import org.xwiki.rendering.renderer.printer.WikiPrinter;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.rometools.rome.feed.synd.SyndContent;
-import com.rometools.rome.feed.synd.SyndEnclosure;
 import com.rometools.rome.feed.synd.SyndEntry;
 import com.xpn.xwiki.XWikiException;
 import com.xpn.xwiki.api.Document;
 import com.xpn.xwiki.api.Object;
+import com.xwiki.projects.defacto.platform.rss.core.ClaimReview;
+import com.xwiki.projects.defacto.platform.rss.core.FactCheckFeedReader;
+import com.xwiki.projects.defacto.platform.rss.core.FeedRecord;
 
 /**
  * Fills a new fact-check page from a feed item: a {@code FactCheckClass} object, the header image, the content, the
- * images of the content as attachments, and a {@code ClaimReviewClass} object.
+ * images of the content as attachments, and a {@code ClaimReviewClass} object. The item is read by
+ * {@link FactCheckFeedReader}, and its XDOMs are rendered as XWiki 2.1.
  * <p>
- * The page is changed through the {@link Document} API, as the Groovy importer did, so that saving it keeps the same
- * rules: edit right of the current user, the current user as metadata author and the calling script's author as
- * content author.
+ * The page is changed through the {@link Document} API, so that saving it applies the usual rules: edit right of the
+ * current user, the current user as metadata author and the calling script's author as content author.
  *
  * @version $Id$
  */
@@ -58,13 +61,7 @@ public class FactCheckEntryImporter
 
     private static final String CLAIM_REVIEW_CLASS = "XWiki.DeFacto.Review.ClaimReviewClass";
 
-    private static final String MEDIA_RSS = "http://search.yahoo.com/mrss/";
-
-    private static final String DESCRIPTION = "description";
-
-    private static final String AUDIO = "audio";
-
-    private static final String HEADER_AUDIO = "headerAudio";
+    private static final String NEW_LINE = "\n";
 
     private static final int MAX_ATTACHMENT_NAME_LENGTH = 200;
 
@@ -72,16 +69,11 @@ public class FactCheckEntryImporter
     private Logger logger;
 
     @Inject
-    private FeedHttpClient httpClient;
+    private FactCheckFeedReader feedReader;
 
     @Inject
-    private RenderingHelper rendering;
-
-    @Inject
-    private FactCheckContentConverter converter;
-
-    @Inject
-    private ClaimReviewMapper claimReviewMapper;
+    @Named("xwiki/2.1")
+    private BlockRenderer renderer;
 
     /**
      * @param entry the feed item
@@ -92,202 +84,111 @@ public class FactCheckEntryImporter
      */
     public void fill(SyndEntry entry, Document page, MediaFeed media, List<String> warnings) throws XWikiException
     {
-        page.setTitle(entry.getTitle().trim());
+        FeedRecord record =
+            this.feedReader.readRecord(entry, media.getSource(), (url, content, type) -> attach(page, url, content));
+        warnings.addAll(record.getWarnings());
+        page.setTitle(record.getTitle());
         Object factCheck = page.newObject(FACT_CHECK_CLASS);
-
-        String enclosureUrl = null;
-        List<SyndEnclosure> enclosures = entry.getEnclosures();
-        if (!enclosures.isEmpty() && enclosures.get(0).getUrl() != null) {
-            enclosureUrl = enclosures.get(0).getUrl();
-            importEnclosure(enclosureUrl, enclosures.get(0).getType(), page, factCheck, media, warnings);
+        setHeader(record, factCheck);
+        setIfPresent(factCheck, "authors", record.getAuthor());
+        setIfPresent(factCheck, "link", record.getLink());
+        setIfPresent(factCheck, "guid", record.getGuid());
+        // Named pdate because a field named publishedDate had a storage issue.
+        setIfPresent(factCheck, "pdate", record.getPublishedDate());
+        factCheck.set("mediaTopics", String.join(NEW_LINE, record.getMediaTopics()).trim());
+        factCheck.set("locations", String.join(NEW_LINE, record.getLocations()).trim());
+        factCheck.set("categories", String.join(NEW_LINE, record.getTags()).trim());
+        factCheck.set("media", media.getSerializedReference());
+        setIfPresent(factCheck, "chapeau", render(record.getLead()));
+        if (record.getBody() != null) {
+            String body = render(record.getBody());
+            if (body != null) {
+                page.setContent(body);
+            } else {
+                warnings.add("The body could not be converted to wiki syntax");
+            }
         }
-        setFeedFields(entry, factCheck, media);
-
-        ForeignMarkup markup = readForeignMarkup(entry, enclosureUrl, factCheck);
-        String content = markup.enclosedContent != null ? markup.enclosedContent : firstContent(entry);
-
-        SyndContent description = entry.getDescription();
-        if (description != null && description.getValue() != null) {
-            factCheck.set("chapeau", this.rendering.htmlFragmentToWiki(description.getValue()));
-        }
-        String body = this.converter.convert(content, media.isFactuel(), media.getSiteUrl(),
-            url -> attach(page, url, media, "No image found at ", warnings));
-        if (body != null) {
-            page.setContent(body);
-        } else {
-            warnings.add("The body could not be converted to wiki syntax");
-        }
-        factCheck.set("contentHtml", spaceBlocks(content));
+        factCheck.set("contentHtml", record.getHtml());
         factCheck.set("published", 0);
-
         Object claimReview = page.newObject(CLAIM_REVIEW_CLASS);
-        if (markup.review != null) {
-            setClaimReview(markup.review, claimReview, warnings);
+        if (record.getClaimReview() != null) {
+            setClaimReview(record.getClaimReview(), claimReview);
         }
         page.setHidden(true);
     }
 
-    private void setFeedFields(SyndEntry entry, Object factCheck, MediaFeed media) throws XWikiException
+    /**
+     * The header image holds the attachment name, or the image URL when it could not be attached.
+     */
+    private void setHeader(FeedRecord record, Object factCheck) throws XWikiException
     {
-        if (entry.getAuthor() != null) {
-            factCheck.set("authors", entry.getAuthor());
+        if (record.getHeaderImageUrl() != null) {
+            ResourceReference attached = record.getHeaderImageReference();
+            factCheck.set("headerImage", attached != null ? attached.getReference() : record.getHeaderImageUrl());
         }
-        if (entry.getLink() != null) {
-            factCheck.set("link", entry.getLink());
-        }
-        if (entry.getUri() != null) {
-            factCheck.set("guid", entry.getUri());
-        }
-        if (entry.getPublishedDate() != null) {
-            // Named pdate because a field named publishedDate had a storage issue.
-            factCheck.set("pdate", entry.getPublishedDate());
-        }
-        EntryCategories categories = new EntryCategories(entry.getCategories());
-        factCheck.set("mediaTopics", categories.getMediaTopics());
-        factCheck.set("locations", categories.getLocations());
-        factCheck.set("categories", categories.getTags());
-        factCheck.set("media", media.getSerializedReference());
+        setIfPresent(factCheck, "headerImageCaption", render(record.getHeaderImageCaption()));
+        setIfPresent(factCheck, "headerImageCredits", record.getHeaderImageCredit());
+        setIfPresent(factCheck, "headerAudio", record.getHeaderAudioUrl());
+        setIfPresent(factCheck, "headerAudioDescription", render(record.getHeaderAudioDescription()));
     }
 
     /**
-     * Attaches an image enclosure and stores its file name in {@code headerImage}, or stores an audio enclosure's
-     * URL in {@code headerAudio}. When the image cannot be downloaded, {@code headerImage} holds its URL.
+     * Missing values are set too, as {@code null}, so that the object has every field, except the author type and
+     * the date, which are only set when present.
      */
-    private void importEnclosure(String url, String type, Document page, Object factCheck, MediaFeed media,
-        List<String> warnings) throws XWikiException
+    private static void setClaimReview(ClaimReview review, Object claimReview) throws XWikiException
     {
-        if (type != null && type.startsWith("image")) {
-            String fileName = url;
-            if (url.startsWith("http")) {
-                String attached = attach(page, url, media, "No file found at ", warnings);
-                if (attached != null) {
-                    fileName = attached;
-                }
-            }
-            factCheck.set("headerImage", fileName);
-        } else if (type != null && type.startsWith(AUDIO)) {
-            factCheck.set(HEADER_AUDIO, url);
+        if (review.hasFields()) {
+            claimReview.set("claimReviewed", review.getClaimReviewed());
+            claimReview.set("itemReviewedAuthorName", review.getItemReviewedAuthorName());
+            setIfPresent(claimReview, "itemReviewedAuthorType", review.getItemReviewedAuthorType());
+            claimReview.set("itemReviewedAuthorUrl", review.getItemReviewedAuthorUrl());
+            claimReview.set("itemReviewedAppearanceUrl", review.getItemReviewedAppearanceUrl());
+            setIfPresent(claimReview, "itemReviewedDatePublished", review.getItemReviewedDatePublished());
+            claimReview.set("reviewRatingValue", review.getReviewRatingValue());
+            claimReview.set("reviewRatingAlternateName", review.getReviewRatingAlternateName());
+        }
+        claimReview.set("json", review.getJson());
+    }
+
+    private static void setIfPresent(Object object, String field, java.lang.Object value) throws XWikiException
+    {
+        if (value != null) {
+            object.set(field, value);
         }
     }
 
     /**
-     * Reads the item's extension elements: {@code content:enclosed}, which AFP Factuel once used for the body,
-     * {@code schema:review}, and the {@code media:content} elements, alone or in a {@code media:group}.
+     * Attaches a downloaded image to the page, under the last segment of its URL.
      */
-    private ForeignMarkup readForeignMarkup(SyndEntry entry, String enclosureUrl, Object factCheck)
-        throws XWikiException
+    private static ResourceReference attach(Document page, String url, byte[] content)
     {
-        ForeignMarkup markup = new ForeignMarkup();
-        for (Element element : entry.getForeignMarkup()) {
-            Namespace namespace = element.getNamespace();
-            boolean mediaRss = MEDIA_RSS.equals(namespace.getURI());
-            if ("enclosed".equals(element.getName())) {
-                markup.enclosedContent = element.getText();
-            } else if ("review".equals(element.getName())) {
-                markup.review = element.getText();
-            } else if (mediaRss && "content".equals(element.getName())) {
-                readMediaContent(element, namespace, enclosureUrl, factCheck);
-            } else if (mediaRss && "group".equals(element.getName())) {
-                for (Element child : element.getChildren()) {
-                    readMediaContent(child, namespace, enclosureUrl, factCheck);
-                }
-            }
-        }
-        return markup;
-    }
-
-    /**
-     * The {@code media:content} describing the enclosure gives the header image caption and credit. Another one of
-     * an audio type becomes the header audio.
-     */
-    private void readMediaContent(Element element, Namespace namespace, String enclosureUrl, Object factCheck)
-        throws XWikiException
-    {
-        String url = element.getAttributeValue("url");
-        if (url == null) {
-            return;
-        }
-        String description = element.getChildText(DESCRIPTION, namespace);
-        if (url.equals(enclosureUrl)) {
-            if (description != null) {
-                factCheck.set("headerImageCaption", this.rendering.htmlFragmentToWiki(description));
-            }
-            String credit = element.getChildText("credit", namespace);
-            if (credit != null) {
-                factCheck.set("headerImageCredits", credit);
-            }
-        } else {
-            String type = element.getAttributeValue("type");
-            if (type != null && type.startsWith(AUDIO)) {
-                factCheck.set(HEADER_AUDIO, url);
-                if (description != null) {
-                    factCheck.set("headerAudioDescription", this.rendering.htmlFragmentToWiki(description));
-                }
-            }
-        }
-    }
-
-    private void setClaimReview(String json, Object claimReview, List<String> warnings) throws XWikiException
-    {
-        try {
-            for (Map.Entry<String, java.lang.Object> field : this.claimReviewMapper.map(json).entrySet()) {
-                claimReview.set(field.getKey(), field.getValue());
-            }
-        } catch (JsonProcessingException e) {
-            warnings.add("The ClaimReview is not valid JSON, it is stored as it is: " + e.getOriginalMessage());
-            claimReview.set(ClaimReviewMapper.JSON, json.trim());
-        }
-    }
-
-    /**
-     * Downloads a file and attaches it to the page.
-     *
-     * @return the attachment name, or {@code null} when the download failed
-     */
-    private String attach(Document page, String url, MediaFeed media, String failureMessage, List<String> warnings)
-    {
-        byte[] bytes;
-        try {
-            bytes = this.httpClient.get(url, FeedHttpClient.ANY_ACCEPT, media.getCredentials()).getBytes();
-        } catch (IOException e) {
-            warnings.add(failureMessage + url);
-            this.logger.warn("Failed to download [{}]: [{}]", url, e.getMessage());
-            return null;
-        }
         String fileName = url.substring(url.lastIndexOf('/') + 1);
         // 20 Minutes image URLs make very long file names.
         if (fileName.length() > MAX_ATTACHMENT_NAME_LENGTH) {
             fileName = fileName.substring(0, MAX_ATTACHMENT_NAME_LENGTH);
         }
-        page.addAttachment(fileName, new ByteArrayInputStream(bytes));
-        return fileName;
-    }
-
-    private static String firstContent(SyndEntry entry)
-    {
-        List<SyndContent> contents = entry.getContents();
-        if (contents != null && !contents.isEmpty() && contents.get(0).getValue() != null) {
-            return contents.get(0).getValue();
-        }
-        return "";
+        page.addAttachment(fileName, new ByteArrayInputStream(content));
+        return new ResourceReference(fileName, ResourceType.ATTACHMENT);
     }
 
     /**
-     * Puts the headings, divisions and paragraphs of the original HTML on lines of their own, for reading.
+     * @return the block as XWiki 2.1, or {@code null} when it is {@code null} or cannot be rendered, so that one
+     *     field that cannot be converted leaves a warning rather than failing the whole import
      */
-    private static String spaceBlocks(String html)
+    private String render(Block block)
     {
-        String result = html;
-        for (String tag : List.of("h2", "h3", "div", "p")) {
-            result = result.replace('<' + tag, "\n\n<" + tag).replace("</" + tag + '>', "\n</" + tag + '>');
+        if (block == null) {
+            return null;
         }
-        return result.trim();
-    }
-
-    private static final class ForeignMarkup
-    {
-        private String enclosedContent;
-
-        private String review;
+        try {
+            WikiPrinter printer = new DefaultWikiPrinter();
+            this.renderer.render(block, printer);
+            return printer.toString();
+        } catch (Exception e) {
+            this.logger.warn("Failed to render a block to XWiki 2.1: [{}]", e.getMessage());
+            this.logger.debug("Render failure:", e);
+            return null;
+        }
     }
 }

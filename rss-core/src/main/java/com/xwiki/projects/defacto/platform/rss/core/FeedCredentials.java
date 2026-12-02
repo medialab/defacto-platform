@@ -17,7 +17,7 @@
  * Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
  * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
  */
-package com.xwiki.projects.defacto.platform.rss.internal;
+package com.xwiki.projects.defacto.platform.rss.core;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -29,6 +29,7 @@ import org.apache.commons.lang3.StringUtils;
  * The HTTP basic authentication account of a protected feed, bound to the feed's host.
  *
  * @version $Id$
+ * @since 0.1
  */
 public final class FeedCredentials
 {
@@ -46,7 +47,7 @@ public final class FeedCredentials
     }
 
     /**
-     * @param account the account as {@code username:password}, the content of the media's {@code RssAccount} page
+     * @param account the account as {@code username:password}
      * @param feedUri the feed URL, whose host is the only one the account is sent to
      * @return the credentials, or {@code null} when the account is blank or is not {@code username:password} with
      *     both parts non-empty

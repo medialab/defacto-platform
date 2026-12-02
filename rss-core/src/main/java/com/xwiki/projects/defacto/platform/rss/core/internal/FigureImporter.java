@@ -17,7 +17,7 @@
  * Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
  * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
  */
-package com.xwiki.projects.defacto.platform.rss.internal;
+package com.xwiki.projects.defacto.platform.rss.core.internal;
 
 import java.util.Map;
 
@@ -31,11 +31,10 @@ import org.xwiki.rendering.block.MacroBlock;
 import org.xwiki.rendering.block.XDOM;
 import org.xwiki.rendering.block.match.ClassBlockMatcher;
 import org.xwiki.rendering.listener.reference.ResourceReference;
-import org.xwiki.rendering.listener.reference.ResourceType;
 
 /**
  * Turns the {@code figure} placeholders of a parsed body (AFP Factuel wraps its images in
- * {@code <figure class="image">}) into {@code {{figure}}} macros holding the attached image and a
+ * {@code <figure class="image">}) into {@code {{figure}}} macros holding the stored image and a
  * {@code {{figureCaption}}}.
  *
  * @version $Id$
@@ -48,8 +47,8 @@ public class FigureImporter
     private RenderingHelper rendering;
 
     /**
-     * Replaces each figure whose image could be downloaded and attached; a figure whose image could not is left as
-     * it is. The caption is the figure's {@code figcaption} rendered as it is, so its {@code data-tag} group and its
+     * Replaces each figure whose image could be downloaded and stored; a figure whose image could not is left as it
+     * is. The caption is the figure's {@code figcaption} rendered as it is, so its {@code data-tag} group and its
      * {@code itemprop} markup stay in the caption.
      *
      * @param xdom the parsed body, whose other placeholders are already replaced
@@ -57,21 +56,25 @@ public class FigureImporter
      */
     public void importFigures(XDOM xdom, ImageImporter images)
     {
-        for (Block block : FactCheckContentConverter.allBlocks(xdom)) {
+        for (Block block : HtmlBodyConverter.allBlocks(xdom)) {
             if (PlaceholderReplacer.FIGURE.equals(block.getParameter(PlaceholderReplacer.DATA_TAG))) {
                 ImageBlock imageBlock =
                     block.getFirstBlock(new ClassBlockMatcher(ImageBlock.class), Block.Axes.DESCENDANT);
                 if (imageBlock != null && imageBlock.getReference() != null) {
-                    String fileName = images.importImage(imageBlock.getReference().getReference());
-                    if (fileName != null) {
-                        block.getParent().replaceChild(figureMacro(block, fileName), block);
+                    ResourceReference stored = images.importImage(imageBlock.getReference().getReference());
+                    if (stored != null) {
+                        block.getParent().replaceChild(figureMacro(block, stored), block);
                     }
                 }
             }
         }
     }
 
-    private Block figureMacro(Block figure, String fileName)
+    /**
+     * The content of the figure macros is wiki syntax, XWiki 2.1, so a caller that renders the body to another
+     * syntax has to replace these macros itself.
+     */
+    private Block figureMacro(Block figure, ResourceReference stored)
     {
         String caption = "";
         for (Block child : figure.getChildren()) {
@@ -79,18 +82,9 @@ public class FigureImporter
                 caption = this.rendering.render(child, RenderingHelper.XWIKI_21);
             }
         }
-        String image = this.rendering.render(attachmentImage(fileName), RenderingHelper.XWIKI_21);
+        String image = this.rendering.render(new ImageBlock(stored, false), RenderingHelper.XWIKI_21);
         String captionMacro = this.rendering.render(new MacroBlock("figureCaption", Map.of(), caption, false),
             RenderingHelper.XWIKI_21);
         return new MacroBlock("figure", Map.of(), image + "\n\n" + captionMacro, false);
-    }
-
-    /**
-     * @param fileName the name of an attachment of the page
-     * @return an image block showing that attachment
-     */
-    static ImageBlock attachmentImage(String fileName)
-    {
-        return new ImageBlock(new ResourceReference(fileName, ResourceType.ATTACHMENT), false);
     }
 }

@@ -17,15 +17,13 @@
  * Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
  * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
  */
-package com.xwiki.projects.defacto.platform.rss.internal;
+package com.xwiki.projects.defacto.platform.rss.core.internal;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Date;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import jakarta.inject.Singleton;
 
@@ -42,12 +40,13 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.cfg.JsonNodeFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.xwiki.projects.defacto.platform.rss.core.ClaimReview;
 
 /**
- * Splits the ClaimReview JSON-LD of a feed item ({@code schema:review}) into {@code ClaimReviewClass} fields.
+ * Flattens the ClaimReview JSON-LD of a feed item ({@code schema:review}) into a {@link ClaimReview}.
  * <p>
- * Only the first ClaimReview of an array goes into the fields. The whole JSON is kept, pretty-printed, in the
- * {@code json} field, so that the other ones survive there.
+ * Only the first ClaimReview of an array is flattened. The whole JSON is kept, pretty-printed, so that the other ones
+ * survive there.
  *
  * @version $Id$
  */
@@ -55,11 +54,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 @Singleton
 public class ClaimReviewMapper
 {
-    /**
-     * The field holding the whole JSON.
-     */
-    public static final String JSON = "json";
-
     private static final String CLAIM_REVIEWED = "claimReviewed";
 
     private static final String TYPE = "@type";
@@ -81,12 +75,12 @@ public class ClaimReviewMapper
     private static final int YEAR_DIGITS = 4;
 
     /**
-     * Accepts one- or two-digit months and days, as Joda's {@code yyyy-MM-dd} used by the Groovy importer did.
+     * Accepts one- or two-digit months and days, such as {@code 2025-3-4}, which some feeds send.
      */
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("uuuu-M-d");
 
     /**
-     * Keeps decimal numbers as they were written, {@code 4.50} included, as Groovy's pretty printer did.
+     * Keeps decimal numbers as they were written, {@code 4.50} included, so that the stored JSON is the feed's.
      */
     private final ObjectMapper mapper = JsonMapper.builder()
         .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
@@ -97,40 +91,34 @@ public class ClaimReviewMapper
 
     /**
      * @param json the text of the item's {@code schema:review} element
-     * @return the {@code ClaimReviewClass} field values by field name, {@code json} included; a value may be
-     *     {@code null}, which the caller sets too, as the Groovy importer did
+     * @return the flattened ClaimReview
      * @throws JsonProcessingException when the text is not JSON
      */
-    public Map<String, Object> map(String json) throws JsonProcessingException
+    public ClaimReview map(String json) throws JsonProcessingException
     {
         JsonNode root = this.mapper.readTree(json.trim());
-        Map<String, Object> fields = new LinkedHashMap<>();
-        JsonNode claimReview = root.isArray() ? root.path(0) : root;
-        if (claimReview.isObject()) {
-            JsonNode itemReviewed = claimReview.path("itemReviewed");
-            JsonNode author = itemReviewed.path("author");
-            fields.put(CLAIM_REVIEWED, text(claimReview.path(CLAIM_REVIEWED)));
-            fields.put("itemReviewedAuthorName", text(author.path("name")));
-            String type = text(author.path(TYPE));
-            if (type != null) {
-                if (FRENCH_PERSON.equals(type)) {
-                    type = PERSON;
-                    replaceFrenchPersonType(root);
-                }
-                fields.put("itemReviewedAuthorType", type);
-            }
-            fields.put("itemReviewedAuthorUrl", text(author.path(URL)));
-            fields.put("itemReviewedAppearanceUrl", appearanceUrl(itemReviewed.path("appearance")));
-            Date datePublished = parseDate(text(itemReviewed.path("datePublished")));
-            if (datePublished != null) {
-                fields.put("itemReviewedDatePublished", datePublished);
-            }
-            JsonNode rating = claimReview.path("reviewRating");
-            fields.put("reviewRatingValue", text(rating.path("ratingValue")));
-            fields.put("reviewRatingAlternateName", text(rating.path("alternateName")));
+        JsonNode node = root.isArray() ? root.path(0) : root;
+        if (!node.isObject()) {
+            return new ClaimReview(this.prettyWriter.writeValueAsString(root), false);
         }
-        fields.put(JSON, this.prettyWriter.writeValueAsString(root));
-        return fields;
+        JsonNode itemReviewed = node.path("itemReviewed");
+        JsonNode author = itemReviewed.path("author");
+        String type = text(author.path(TYPE));
+        if (FRENCH_PERSON.equals(type)) {
+            type = PERSON;
+            replaceFrenchPersonType(root);
+        }
+        ClaimReview claimReview = new ClaimReview(this.prettyWriter.writeValueAsString(root), true);
+        claimReview.setClaimReviewed(text(node.path(CLAIM_REVIEWED)));
+        claimReview.setItemReviewedAuthorName(text(author.path("name")));
+        claimReview.setItemReviewedAuthorType(type);
+        claimReview.setItemReviewedAuthorUrl(text(author.path(URL)));
+        claimReview.setItemReviewedAppearanceUrl(appearanceUrl(itemReviewed.path("appearance")));
+        claimReview.setItemReviewedDatePublished(parseDate(text(itemReviewed.path("datePublished"))));
+        JsonNode rating = node.path("reviewRating");
+        claimReview.setReviewRatingValue(text(rating.path("ratingValue")));
+        claimReview.setReviewRatingAlternateName(text(rating.path("alternateName")));
+        return claimReview;
     }
 
     /**
@@ -184,8 +172,8 @@ public class ClaimReviewMapper
     }
 
     /**
-     * Indents by four spaces with one space after each colon, the layout of Groovy's {@code JsonOutput.prettyPrint}
-     * that the stored JSON had so far.
+     * Indents by four spaces with one space after each colon, the layout of the JSON DE FACTO has stored so far, so
+     * that old and new ClaimReviews read and compare alike.
      */
     private static DefaultPrettyPrinter createPrettyPrinter()
     {

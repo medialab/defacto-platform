@@ -17,16 +17,16 @@
  * Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
  * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
  */
-package com.xwiki.projects.defacto.platform.rss.internal;
+package com.xwiki.projects.defacto.platform.rss.core.internal;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
-import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.xwiki.projects.defacto.platform.rss.core.ClaimReview;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -41,16 +41,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ClaimReviewMapperTest
 {
-    private static final String DATE_PUBLISHED = "itemReviewedDatePublished";
-
-    private static final String APPEARANCE = "itemReviewedAppearanceUrl";
-
     private final ClaimReviewMapper mapper = new ClaimReviewMapper();
 
     @Test
     void mapsTheFieldsOfAClaimReview() throws Exception
     {
-        Map<String, Object> fields = this.mapper.map("""
+        ClaimReview review = this.mapper.map("""
             {"@type": "ClaimReview", "claimReviewed": "La Terre est plate",
              "itemReviewed": {"@type": "Claim", "author": {"@type": "Organization", "name": "Un site",
                "url": "https://example.org"}, "appearance": "https://example.org/post",
@@ -58,51 +54,62 @@ class ClaimReviewMapperTest
              "reviewRating": {"@type": "Rating", "ratingValue": 1, "alternateName": "Faux"}}
             """);
 
-        assertEquals("La Terre est plate", fields.get("claimReviewed"));
-        assertEquals("Un site", fields.get("itemReviewedAuthorName"));
-        assertEquals("Organization", fields.get("itemReviewedAuthorType"));
-        assertEquals("https://example.org", fields.get("itemReviewedAuthorUrl"));
-        assertEquals("https://example.org/post", fields.get(APPEARANCE));
-        assertEquals(midnight(2024, 1, 8), fields.get(DATE_PUBLISHED));
-        // A JSON number reaches the StaticList field as its text.
-        assertEquals("1", fields.get("reviewRatingValue"));
-        assertEquals("Faux", fields.get("reviewRatingAlternateName"));
+        assertTrue(review.hasFields());
+        assertEquals("La Terre est plate", review.getClaimReviewed());
+        assertEquals("Un site", review.getItemReviewedAuthorName());
+        assertEquals("Organization", review.getItemReviewedAuthorType());
+        assertEquals("https://example.org", review.getItemReviewedAuthorUrl());
+        assertEquals("https://example.org/post", review.getItemReviewedAppearanceUrl());
+        assertEquals(midnight(2024, 1, 8), review.getItemReviewedDatePublished());
+        // A JSON number is given as its text.
+        assertEquals("1", review.getReviewRatingValue());
+        assertEquals("Faux", review.getReviewRatingAlternateName());
     }
 
     @Test
     void usesTheFirstClaimReviewOfAnArrayAndKeepsThemAllInTheJson() throws Exception
     {
-        Map<String, Object> fields =
-            this.mapper.map("[{\"claimReviewed\": \"first\"}, {\"claimReviewed\": \"second\"}]");
+        ClaimReview review = this.mapper.map("[{\"claimReviewed\": \"first\"}, {\"claimReviewed\": \"second\"}]");
 
-        assertEquals("first", fields.get("claimReviewed"));
-        String json = (String) fields.get(ClaimReviewMapper.JSON);
-        assertTrue(json.contains("second"), json);
+        assertEquals("first", review.getClaimReviewed());
+        assertTrue(review.getJson().contains("second"), review.getJson());
     }
 
     @Test
     void keepsMissingValuesAsNull() throws Exception
     {
-        Map<String, Object> fields = this.mapper.map("{\"claimReviewed\": \"claim\"}");
+        ClaimReview review = this.mapper.map("{\"claimReviewed\": \"claim\"}");
 
-        assertTrue(fields.containsKey("itemReviewedAuthorName"));
-        assertNull(fields.get("itemReviewedAuthorName"));
-        assertNull(fields.get(APPEARANCE));
-        // As in the Groovy importer, the author type and the date are only set when present.
-        assertFalse(fields.containsKey("itemReviewedAuthorType"));
-        assertFalse(fields.containsKey(DATE_PUBLISHED));
+        assertTrue(review.hasFields());
+        assertNull(review.getItemReviewedAuthorName());
+        assertNull(review.getItemReviewedAuthorType());
+        assertNull(review.getItemReviewedAppearanceUrl());
+        assertNull(review.getItemReviewedDatePublished());
+    }
+
+    @Test
+    void hasNoFieldsWhenTheJsonHoldsNoObject() throws Exception
+    {
+        ClaimReview review = this.mapper.map("[1, 2]");
+
+        assertFalse(review.hasFields());
+        assertNull(review.getClaimReviewed());
+        assertEquals("""
+            [
+                1,
+                2
+            ]""", review.getJson());
     }
 
     @Test
     void rewritesTheFrenchPersonTypeInTheFieldAndTheJson() throws Exception
     {
-        Map<String, Object> fields =
+        ClaimReview review =
             this.mapper.map("{\"itemReviewed\": {\"author\": {\"@type\": \"Personne\", \"name\": \"X\"}}}");
 
-        assertEquals("Person", fields.get("itemReviewedAuthorType"));
-        String json = (String) fields.get(ClaimReviewMapper.JSON);
-        assertFalse(json.contains("Personne"), json);
-        assertTrue(json.contains("\"@type\": \"Person\""), json);
+        assertEquals("Person", review.getItemReviewedAuthorType());
+        assertFalse(review.getJson().contains("Personne"), review.getJson());
+        assertTrue(review.getJson().contains("\"@type\": \"Person\""), review.getJson());
     }
 
     @Test
@@ -110,35 +117,36 @@ class ClaimReviewMapperTest
     {
         assertEquals("https://a.example", this.mapper.map(
             "{\"itemReviewed\": {\"appearance\": {\"@type\": \"CreativeWork\", \"url\": \"https://a.example\"}}}")
-            .get(APPEARANCE));
+            .getItemReviewedAppearanceUrl());
         assertEquals("https://b.example", this.mapper.map(
             "{\"itemReviewed\": {\"appearance\": [{\"url\": \"https://b.example\"}, {\"url\": \"https://c\"}]}}")
-            .get(APPEARANCE));
+            .getItemReviewedAppearanceUrl());
         assertEquals("https://d.example",
-            this.mapper.map("{\"itemReviewed\": {\"appearance\": [\"https://d.example\"]}}").get(APPEARANCE));
+            this.mapper.map("{\"itemReviewed\": {\"appearance\": [\"https://d.example\"]}}")
+                .getItemReviewedAppearanceUrl());
     }
 
     @Test
     void ignoresInvalidDates() throws Exception
     {
         // The year AFP once sent, five digits long.
-        assertFalse(datePublished("82025-01-08").containsKey(DATE_PUBLISHED));
-        assertFalse(datePublished("2025-252024").containsKey(DATE_PUBLISHED));
-        assertFalse(datePublished("2025-13-45").containsKey(DATE_PUBLISHED));
-        assertFalse(datePublished("hier").containsKey(DATE_PUBLISHED));
+        assertNull(datePublished("82025-01-08"));
+        assertNull(datePublished("2025-252024"));
+        assertNull(datePublished("2025-13-45"));
+        assertNull(datePublished("hier"));
     }
 
     @Test
     void acceptsADateTimeAndShortMonths() throws Exception
     {
-        assertEquals(midnight(2025, 3, 4), datePublished("2025-03-04T10:15:00Z").get(DATE_PUBLISHED));
-        assertEquals(midnight(2025, 3, 4), datePublished("2025-3-4").get(DATE_PUBLISHED));
+        assertEquals(midnight(2025, 3, 4), datePublished("2025-03-04T10:15:00Z"));
+        assertEquals(midnight(2025, 3, 4), datePublished("2025-3-4"));
     }
 
     @Test
-    void prettyPrintsTheJsonAsGroovyDid() throws Exception
+    void prettyPrintsTheJsonWithFourSpacesAndKeepsDecimals() throws Exception
     {
-        String json = (String) this.mapper.map("{\"a\":1,\"b\":[1.50,\"é\"],\"c\":{},\"d\":[]}").get("json");
+        String json = this.mapper.map("{\"a\":1,\"b\":[1.50,\"é\"],\"c\":{},\"d\":[]}").getJson();
 
         assertEquals("""
             {
@@ -158,9 +166,10 @@ class ClaimReviewMapperTest
         assertThrows(JsonProcessingException.class, () -> this.mapper.map("{not json"));
     }
 
-    private Map<String, Object> datePublished(String value) throws JsonProcessingException
+    private Date datePublished(String value) throws JsonProcessingException
     {
-        return this.mapper.map("{\"itemReviewed\": {\"datePublished\": \"" + value + "\"}}");
+        return this.mapper.map("{\"itemReviewed\": {\"datePublished\": \"" + value + "\"}}")
+            .getItemReviewedDatePublished();
     }
 
     private static Date midnight(int year, int month, int day)

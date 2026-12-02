@@ -41,10 +41,10 @@ The second argument asks for a dry run. The service throws `AccessDeniedExceptio
 From `defacto-platform`, with JDK 17:
 
 ```
-mvn clean install -B -ntp -pl rss-importer,wikis/main
+mvn clean install -B -ntp -pl rss-core,rss-importer,wikis/main
 ```
 
-Installing the `wikis/main` XAR through Extension Manager also installs the jar and `xwiki-rendering-syntax-html`, because the XAR depends on them. When the XAR is imported by hand, as [install.md](../install.md) describes, the jar `com.xwiki.projects.defacto.platform:xwiki-defacto-platform-rss-importer` must be installed first, at the same version.
+Installing the `wikis/main` XAR through Extension Manager also installs the two jars and `xwiki-rendering-syntax-html`, because the XAR depends on the importer jar, which depends on the others. When the XAR is imported by hand, as [install.md](../install.md) describes, the jar `com.xwiki.projects.defacto.platform:xwiki-defacto-platform-rss-importer` must be installed first, at the same version, which brings `xwiki-defacto-platform-rss-core` with it.
 
 To try the importer on a local wiki: install the XAR through Extension Manager from a Maven repository that holds the build, create a page `Medias.<Media>.WebHome` with a `MediaClass` object giving `feed` and `site`, add an `RssAccount` page if the feed needs an account, and click the button on the media page. As checked in November 2026, the feeds of 20 Minutes, FTVI, Les Surligneurs, CheckNews and Le vrai du faux are public, and AFP Factuel's feed needs its account.
 
@@ -116,7 +116,13 @@ The importer is the consumer of the pivot format. The table below maps each pivo
 
 ### Code
 
-The importer is the jar module `rss-importer` (`com.xwiki.projects.defacto.platform:xwiki-defacto-platform-rss-importer`). Its public API is the package `com.xwiki.projects.defacto.platform.rss` and its `script` subpackage. Everything under `internal` may change without notice.
+The importer is split in two jar modules.
+
+`rss-core` (`com.xwiki.projects.defacto.platform:xwiki-defacto-platform-rss-core`) reads a feed and turns each item into a record whose HTML parts are XWiki Rendering XDOMs. It depends on XWiki Commons and XWiki Rendering only, not on XWiki Platform, so that it can be reused outside a wiki: [its README](../rss-core/README.md) shows how. Its public API is the package `com.xwiki.projects.defacto.platform.rss.core`.
+
+`rss-importer` (`com.xwiki.projects.defacto.platform:xwiki-defacto-platform-rss-importer`) reads the media's settings from the wiki, calls `rss-core`, and writes each record to a page. Its public API is the package `com.xwiki.projects.defacto.platform.rss` and its `script` subpackage.
+
+In both modules, everything under `internal` may change without notice.
 
 | Class | Role |
 | --- | --- |
@@ -125,12 +131,17 @@ The importer is the jar module `rss-importer` (`com.xwiki.projects.defacto.platf
 | `RssFeedImportException` | Thrown when the import as a whole fails: the media has no feed, the feed cannot be downloaded or parsed, or a page cannot be saved. |
 | `script.RssFeedImporterScriptService` | `$services.defactoRssFeedImporter.importFeed(media, dryRun)`: checks the rights (see [Request](#request)), then calls `RssFeedImporter`. |
 | `internal.DefaultRssFeedImporter` | The component: loads the media, reads the feed, and creates one page per new item. |
-| `internal.MediaFeedLoader`, `internal.MediaFeed`, `internal.FeedCredentials` | Read the `MediaClass` object and the `RssAccount` page. `MediaFeed` holds a media's settings once loaded, and `FeedCredentials` the parsed account and the only host it may be sent to. |
-| `internal.FeedHttpClient`, `internal.FeedReader` | Download the feed, enclosures and images, and parse the feed with ROME. |
+| `internal.MediaFeedLoader`, `internal.MediaFeed` | Read the `MediaClass` object and the `RssAccount` page. `MediaFeed` holds a media's settings once loaded, and gives the `FeedSource` with DE FACTO's conversion settings: trusted HTML, the `defacto-fact-check-quote` classes, and dropping Factuel's first paragraph. |
 | `internal.FactCheckNameStrategy` | Turns an item title into a page name. |
-| `internal.FactCheckEntryImporter`, `internal.EntryCategories` | Fill the page, `FactCheckClass` and `ClaimReviewClass` from one feed item, and sort its categories. |
-| `internal.FactCheckContentConverter`, `internal.PlaceholderReplacer`, `internal.FigureImporter`, `internal.RenderingHelper`, `internal.ImageImporter` | Convert the HTML body to XWiki 2.1 (see [Content conversion](#content-conversion)). `ImageImporter` is the callback through which the converter turns an image URL into an attachment name. |
-| `internal.ClaimReviewMapper` | Splits the ClaimReview JSON into fields (see [ClaimReview extraction](#claimreview-extraction)). |
+| `internal.FactCheckEntryImporter` | Fills the page, `FactCheckClass` and `ClaimReviewClass` from one record, renders its XDOMs to XWiki 2.1, and attaches the images the reader downloads (file name cut at 200 characters). |
+| `core.FactCheckFeedReader` | `rss-core` component role. `readEntries(FeedSource)` downloads and parses the feed; `readRecord(SyndEntry, FeedSource, ImageStore)` converts one item. The two steps let the importer skip existing pages before any conversion or download. |
+| `core.FeedSource`, `core.FeedCredentials` | The feed URL, its account and the only host it may be sent to, and the conversion options. |
+| `core.FeedRecord`, `core.ClaimReview` | One converted item, and its flattened ClaimReview. |
+| `core.ImageStore` | The callback that stores a downloaded image and returns the reference that replaces its URL. The reader downloads the image itself, so that the account never leaves the feed's host. |
+| `core.internal.FeedHttpClient`, `core.internal.DefaultFactCheckFeedReader` | Download the feed, enclosures and images, and parse the feed with ROME. |
+| `core.internal.FeedEntryMapper`, `core.internal.EntryCategories` | Read one feed item into a record, and sort its categories. |
+| `core.internal.HtmlBodyConverter`, `core.internal.PlaceholderReplacer`, `core.internal.FigureImporter`, `core.internal.RenderingHelper`, `core.internal.ImageImporter` | Convert the HTML body to an XDOM (see [Content conversion](#content-conversion)). |
+| `core.internal.ClaimReviewMapper` | Flattens the ClaimReview JSON (see [ClaimReview extraction](#claimreview-extraction)). |
 
 ### Request
 
@@ -153,9 +164,11 @@ For the media given in the request, `DefaultRssFeedImporter`:
 9. Adds a `ClaimReviewClass` object, empty when the item has no `schema:review` (see [ClaimReview extraction](#claimreview-extraction)). JSON that does not parse is stored as is in `json`.
 10. Marks the page hidden and saves it.
 
+Steps 3 and 6 to 8, and the parsing of step 9, run in `rss-core`. The other steps, and writing the record to the page, run in `rss-importer`.
+
 ### Content conversion
 
-The body is HTML written for the partner's site. `FactCheckContentConverter` converts it to XWiki 2.1 syntax in three stages.
+The body is HTML written for the partner's site. `HtmlBodyConverter` converts it to an XDOM in three stages, and `FactCheckEntryImporter` renders that XDOM to XWiki 2.1.
 
 **Protect the elements the HTML parser would lose.** Before parsing, the converter rewrites by regular expression the tags that the `html/4.01` parser drops or flattens into `<div data-tag="...">` placeholders: `script`, `iframe`, `figure`, `figcaption`, `blockquote` and `cite`. It deletes the Twitter `widgets.js` script, from `platform.twitter.com` or `platform.x.com` (the tweet macro loads it only after cookie consent) and the FTVI Twitter tracker iframes. It rewrites FTVI iframe tweets as `<div data-tag="tweet" data-tweet-id="...">`.
 
@@ -165,17 +178,17 @@ The body is HTML written for the partner's site. `FactCheckContentConverter` con
 | --- | --- |
 | any tag whose `src` contains `youtube` | `{{video url="..."}}` |
 | `blockquote class="twitter-tweet"` | `{{tweet url="<last link in the quote>"}}`, with the quote text as content |
-| other `blockquote` | a group with class `defacto-fact-check-quote` (the quote macro does not accept wiki syntax) |
-| `cite` | a group with class `defacto-fact-check-quote-cite` |
+| other `blockquote` | a group with the source's quote class, `defacto-fact-check-quote` for DE FACTO (the quote macro does not accept wiki syntax) |
+| `cite` | a group with the source's cite class added, `defacto-fact-check-quote-cite` for DE FACTO |
 | `tweet` (FTVI iframe tweets) | `{{tweet url="https://twitter.com/user/status/<id>"}}` |
 | `figure` with an image | `{{figure}}` holding the downloaded image and a `{{figureCaption}}` |
-| anything else (`script`, `iframe`) | `{{html clean="false"}}` holding the original element, with the original names of the attributes the XHTML renderer prefixes with `data-xwiki-translated-attribute-` (`allowfullscreen`, `frameborder`, `async`) |
+| anything else (`script`, `iframe`) | when the source's HTML is trusted, as DE FACTO's partner feeds are, `{{html clean="false"}}` holding the original element, with the original names of the attributes the XHTML renderer prefixes with `data-xwiki-translated-attribute-` (`allowfullscreen`, `frameborder`, `async`); otherwise nothing, with a warning, since that macro would run the element wherever the content is displayed |
 
-**Import the images and fix the links.** If the body holds `<figure>` elements, each figure's image is downloaded, attached and wrapped in a `{{figure}}` macro with its caption. Otherwise every image in the body is downloaded and attached, and its reference replaced by the attachment. Finally the XDOM is rendered to XWiki 2.1, and every `>>path:/` link becomes `>>url:<media site>`, which turns the partner's relative links into absolute ones.
+**Import the images and fix the links.** If the body holds `<figure>` elements, each figure's image is downloaded, stored and wrapped in a `{{figure}}` macro with its caption. Otherwise every image in the body is downloaded and stored, and its reference replaced by what the image store returned, an attachment for DE FACTO. Finally every link whose path starts with `/` becomes a URL on the media's site, which turns the partner's root-relative links into absolute ones.
 
 ### ClaimReview extraction
 
-`ClaimReviewMapper` parses the text of `schema:review` with Jackson. When it is a JSON array, only its first element is used for the structured fields. The whole value is always stored, pretty-printed with four-space indents, in `ClaimReviewClass.json`, so the other array elements survive there. Numbers keep their written precision (`1.50` stays `1.50`) and non-ASCII characters are written as is, not as `\uXXXX` escapes.
+`ClaimReviewMapper`, in `rss-core`, parses the text of `schema:review` with Jackson. When it is a JSON array, only its first element is used for the structured fields. The whole value is always stored, pretty-printed with four-space indents, in `ClaimReviewClass.json`, so the other array elements survive there. Numbers keep their written precision (`1.50` stays `1.50`) and non-ASCII characters are written as is, not as `\uXXXX` escapes.
 
 | ClaimReview path | `ClaimReviewClass` field |
 | --- | --- |
