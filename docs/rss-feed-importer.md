@@ -120,7 +120,7 @@ The importer is split in two jar modules.
 
 `rss-core` (`com.xwiki.projects.defacto.platform:xwiki-defacto-platform-rss-core`) reads a feed and turns each item into a record whose HTML parts are XWiki Rendering XDOMs. It depends on XWiki Commons and XWiki Rendering only, not on XWiki Platform, so that it can be reused outside a wiki: [its README](../rss-core/README.md) shows how. Its public API is the package `com.xwiki.projects.defacto.platform.rss.core`.
 
-`rss-importer` (`com.xwiki.projects.defacto.platform:xwiki-defacto-platform-rss-importer`) reads the media's settings from the wiki, calls `rss-core`, and writes each record to a page. Its public API is the package `com.xwiki.projects.defacto.platform.rss` and its `script` subpackage.
+`rss-importer` (`com.xwiki.projects.defacto.platform:xwiki-defacto-platform-rss-importer`) reads the media's settings from the wiki, calls `rss-core`, and writes each record to a page. Its public API is the package `com.xwiki.projects.defacto.platform.rss` and its `script` subpackage, and [its README](../rss-importer/README.md) sums up how to call it.
 
 In both modules, everything under `internal` may change without notice.
 
